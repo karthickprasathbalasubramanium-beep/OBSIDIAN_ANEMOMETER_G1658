@@ -1,10 +1,10 @@
-// Initializes the responsive canvas, loading screen, and animation lifecycle.
+// Runs the responsive Canvas scene and coordinates the active game state.
 
 const SCENE_WIDTH = 1600;
 const SCENE_HEIGHT = 900;
-const STARTUP_DURATION = 1.4;
 const MAX_DELTA_SECONDS = 0.05;
 const MAX_PIXEL_RATIO = 2;
+const PARTICLE_COUNT = 54;
 
 class Game {
   constructor(canvas) {
@@ -22,11 +22,21 @@ class Game {
     this.offsetX = 0;
     this.offsetY = 0;
     this.elapsedSeconds = 0;
-    this.startupElapsed = 0;
-    this.isReady = false;
+    this.state = "menu";
+    this.motionEnabled = true;
+    this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      radius: 0.7 + Math.random() * 1.8,
+      speed: 0.014 + Math.random() * 0.035,
+      drift: 0.006 + Math.random() * 0.018,
+      opacity: 0.16 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2,
+    }));
     this.previousTimestamp = null;
     this.animationFrameId = null;
     this.isRunning = false;
+    this.ui = null;
 
     this.handleResize = this.handleResize.bind(this);
     this.frame = this.frame.bind(this);
@@ -37,10 +47,32 @@ class Game {
       return;
     }
 
+    if (typeof window.GameUI !== "function") {
+      throw new Error("The game UI module must load before the game engine.");
+    }
+
+    this.ui = new window.GameUI({
+      onPlay: () => this.setState("playing"),
+      onReturnToMenu: () => this.setState("menu"),
+      onMotionChange: (enabled) => {
+        this.motionEnabled = enabled;
+      },
+    });
+
+    this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();
     this.isRunning = true;
     this.animationFrameId = window.requestAnimationFrame(this.frame);
+  }
+
+  setState(state) {
+    if (state !== "menu" && state !== "playing") {
+      throw new Error(`Unknown game state: ${state}`);
+    }
+
+    this.state = state;
+    this.canvas.dataset.gameState = state;
   }
 
   handleResize() {
@@ -84,14 +116,29 @@ class Game {
   }
 
   update(deltaTime) {
+    if (!this.motionEnabled) {
+      return;
+    }
+
     this.elapsedSeconds += deltaTime;
 
-    if (!this.isReady) {
-      this.startupElapsed = Math.min(
-        this.startupElapsed + deltaTime,
-        STARTUP_DURATION,
-      );
-      this.isReady = this.startupElapsed >= STARTUP_DURATION;
+    for (const particle of this.particles) {
+      particle.y -= particle.speed * deltaTime;
+      particle.x +=
+        Math.sin(this.elapsedSeconds * 0.6 + particle.phase) *
+        particle.drift *
+        deltaTime;
+
+      if (particle.y < -0.03) {
+        particle.y = 1.03;
+        particle.x = Math.random();
+      }
+
+      if (particle.x < -0.03) {
+        particle.x = 1.03;
+      } else if (particle.x > 1.03) {
+        particle.x = -0.03;
+      }
     }
   }
 
@@ -154,9 +201,35 @@ class Game {
     context.fillStyle = sceneGradient;
     context.fillRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
 
+    this.renderParticles();
     this.renderFrameDetails();
-    this.renderTitle();
-    this.renderLoadingStatus();
+  }
+
+  renderParticles() {
+    const context = this.context;
+
+    context.save();
+    context.shadowColor = "rgba(242, 111, 58, 0.65)";
+    context.shadowBlur = 7;
+
+    for (const particle of this.particles) {
+      const flicker =
+        0.65 + Math.sin(this.elapsedSeconds * 1.8 + particle.phase) * 0.35;
+
+      context.globalAlpha = particle.opacity * flicker;
+      context.fillStyle = "#ff9b67";
+      context.beginPath();
+      context.arc(
+        particle.x * SCENE_WIDTH,
+        particle.y * SCENE_HEIGHT,
+        particle.radius,
+        0,
+        Math.PI * 2,
+      );
+      context.fill();
+    }
+
+    context.restore();
   }
 
   renderFrameDetails() {
@@ -181,91 +254,11 @@ class Game {
     context.letterSpacing = "2px";
     context.fillText("G1658  /  FIELD SYSTEM", 86, 96);
     context.textAlign = "right";
-    context.fillText("CANVAS FOUNDATION  ·  02", SCENE_WIDTH - 86, 96);
-    context.restore();
-  }
-
-  renderTitle() {
-    const context = this.context;
-    const glow = 0.62 + Math.sin(this.elapsedSeconds * 1.1) * 0.08;
-
-    context.save();
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-
-    context.fillStyle = "rgba(234, 117, 67, 0.8)";
-    context.font = '500 13px "Segoe UI", Arial, sans-serif';
-    context.letterSpacing = "4px";
-    context.fillText("ATMOSPHERIC RESEARCH DIVISION", SCENE_WIDTH / 2, 330);
-
-    context.shadowColor = `rgba(231, 92, 40, ${glow * 0.35})`;
-    context.shadowBlur = 34;
-    context.fillStyle = "#f0eee9";
-    context.font = '600 52px "Segoe UI", Arial, sans-serif';
-    context.letterSpacing = "2px";
     context.fillText(
-      "G1658 - OBSIDIAN ANEMOMETER",
-      SCENE_WIDTH / 2,
-      414,
-      SCENE_WIDTH - 160,
+      this.state === "playing" ? "ACTIVE SESSION" : "MAIN MENU",
+      SCENE_WIDTH - 86,
+      96,
     );
-    context.shadowBlur = 0;
-
-    context.fillStyle = "rgba(205, 195, 183, 0.68)";
-    context.font = '400 14px "Segoe UI", Arial, sans-serif';
-    context.letterSpacing = "3px";
-    context.fillText("A CANVAS EXPERIENCE IN PREPARATION", SCENE_WIDTH / 2, 466);
-
-    context.strokeStyle = "rgba(226, 105, 56, 0.52)";
-    context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(SCENE_WIDTH / 2 - 85, 510);
-    context.lineTo(SCENE_WIDTH / 2 + 85, 510);
-    context.stroke();
-    context.restore();
-  }
-
-  renderLoadingStatus() {
-    const context = this.context;
-    const progress = this.startupElapsed / STARTUP_DURATION;
-    const barWidth = 360;
-    const barX = (SCENE_WIDTH - barWidth) / 2;
-    const barY = 572;
-
-    context.save();
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillStyle = "rgba(226, 218, 209, 0.78)";
-    context.font = '500 12px "Segoe UI", Arial, sans-serif';
-    context.letterSpacing = "2px";
-    context.fillText(
-      this.isReady ? "FOUNDATION READY" : "INITIALIZING CANVAS SYSTEM",
-      SCENE_WIDTH / 2,
-      548,
-    );
-
-    context.fillStyle = "rgba(255, 255, 255, 0.12)";
-    context.fillRect(barX, barY, barWidth, 2);
-
-    context.fillStyle = "#e86f3e";
-    context.shadowColor = "rgba(232, 111, 62, 0.7)";
-    context.shadowBlur = 12;
-    context.fillRect(barX, barY, barWidth * progress, 2);
-    context.shadowBlur = 0;
-
-    context.fillStyle = "rgba(169, 160, 151, 0.55)";
-    context.font = '400 11px "Segoe UI", Arial, sans-serif';
-    context.letterSpacing = "1px";
-    context.fillText(
-      this.isReady ? "AWAITING NEXT PHASE" : "PREPARING RENDER PIPELINE",
-      SCENE_WIDTH / 2,
-      590,
-    );
-
-    context.fillStyle = "rgba(169, 160, 151, 0.42)";
-    context.font = '400 10px "Segoe UI", Arial, sans-serif';
-    context.letterSpacing = "2px";
-    context.fillText("NO GAMEPLAY SYSTEMS ACTIVE", SCENE_WIDTH / 2, 822);
     context.restore();
   }
 }

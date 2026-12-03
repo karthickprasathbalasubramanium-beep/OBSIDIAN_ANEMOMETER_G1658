@@ -1,12 +1,12 @@
 # G1658 - OBSIDIAN ANEMOMETER
 
 An HTML5 game project built with HTML5, CSS3, vanilla JavaScript, and the
-Canvas API. The project currently includes its Phase 02 responsive canvas
-foundation. Gameplay and game systems have not been implemented.
+Canvas API. The project includes a responsive canvas foundation and the Phase
+03 main menu. Gameplay mechanics have not been implemented.
 
 ## Project status
 
-- **Current phase:** Phase 02 — Canvas game foundation
+- **Current phase:** Phase 03 — Main menu
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -47,8 +47,8 @@ preserved by Git.
    project documentation. *(Complete.)*
 2. **Canvas game foundation** — Set up the responsive canvas, rendering loop,
    loading presentation, and aspect-ratio handling. *(Current; complete.)*
-3. **Design specification** — Define the game concept, core loop, controls,
-   visual direction, and target experience.
+3. **Main menu** — Present the title, menu navigation, settings, credits, and
+   a clear transition into the initial game state. *(Current; complete.)*
 4. **Technical architecture** — Establish module responsibilities, runtime
    configuration, and the game lifecycle.
 5. **Player entity** — Implement the player representation, state, and
@@ -83,18 +83,19 @@ preserved by Git.
 
 ## Source file responsibilities
 
-The JavaScript modules remain focused on their planned responsibilities; only
-the canvas foundation and initialization loop are active. No gameplay code is
-included.
+The JavaScript modules remain focused on their planned responsibilities. The
+canvas foundation, ambient particle rendering, and menu state transitions are
+active; gameplay mechanics are not included.
 
-- `js/main.js` — Canvas initialization, responsive rendering, startup display,
-  and animation lifecycle.
+- `js/main.js` — Canvas initialization, responsive particle rendering, game
+  state, and animation lifecycle.
 - `js/player.js` — Future player entity state and behavior.
 - `js/physics.js` — Future movement, forces, and collision calculations.
 - `js/anemometer.js` — Future anemometer mechanic and related state.
 - `js/levels.js` — Future level selection and level lifecycle coordination.
 - `js/obstacles.js` — Future obstacle definitions and interactions.
-- `js/ui.js` — Future interface rendering and user-facing state updates.
+- `js/ui.js` — Main-menu screens, action routing, focus handling, and motion
+  settings.
 - `levels/level1.js` — Future data and configuration for the first level.
 - `levels/level2.js` — Future data and configuration for the second level.
 

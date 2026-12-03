@@ -7,22 +7,138 @@
     <meta name="description" content="G1658 - OBSIDIAN ANEMOMETER">
     <title>G1658 - OBSIDIAN ANEMOMETER</title>
     <link rel="stylesheet" href="style.css">
+    <script src="js/ui.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
     <main class="game-shell">
       <canvas
         id="game-canvas"
-        role="img"
-        aria-label="G1658 - OBSIDIAN ANEMOMETER canvas"
-        aria-describedby="canvas-description"
+        aria-hidden="true"
       >
-        Your browser does not support the HTML canvas element.
       </canvas>
-      <p class="visually-hidden" id="canvas-description">
-        G1658 - OBSIDIAN ANEMOMETER Phase 02 startup screen. Gameplay systems
-        are not active.
-      </p>
+
+      <section
+        class="menu-view"
+        data-screen="menu"
+        aria-labelledby="game-title"
+      >
+        <div class="menu-panel">
+          <p class="menu-eyebrow">Atmospheric research division</p>
+          <h1 class="game-title" id="game-title">
+            <span>G1658 <span class="title-dash">-</span></span>
+            <span>OBSIDIAN ANEMOMETER</span>
+          </h1>
+          <p class="menu-subtitle">A study in wind, stone, and silence.</p>
+
+          <div class="menu-divider" aria-hidden="true">
+            <span></span>
+            <span class="divider-gem"></span>
+            <span></span>
+          </div>
+
+          <nav class="menu-actions" aria-label="Main menu">
+            <button class="menu-button menu-button-primary" data-action="play">
+              <span>Play</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="menu-button" data-action="settings">Settings</button>
+            <button class="menu-button" data-action="credits">Credits</button>
+            <button class="menu-button menu-button-exit" data-action="exit">
+              Exit
+            </button>
+          </nav>
+
+          <p class="menu-footnote">Press play to begin your expedition</p>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="settings"
+        aria-labelledby="settings-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel">
+          <p class="menu-eyebrow">System configuration</p>
+          <h2 class="panel-title" id="settings-title">Settings</h2>
+          <p class="panel-description">
+            Adjust the ambient presentation.
+          </p>
+
+          <label class="setting-row" for="ambient-motion">
+            <span>
+              <span class="setting-label">Ambient motion</span>
+              <span class="setting-description">Ember particles and soft glow</span>
+            </span>
+            <input id="ambient-motion" type="checkbox" checked>
+          </label>
+
+          <button class="menu-button back-button" data-action="menu">
+            Return to menu
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="credits"
+        aria-labelledby="credits-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel">
+          <p class="menu-eyebrow">Project archive</p>
+          <h2 class="panel-title" id="credits-title">Credits</h2>
+          <p class="credit-name">G1658 - OBSIDIAN ANEMOMETER</p>
+          <p class="panel-description">
+            An independent HTML5 Canvas game project.
+          </p>
+          <p class="credit-tools">Built with HTML5, CSS3, and vanilla JavaScript.</p>
+
+          <button class="menu-button back-button" data-action="menu">
+            Return to menu
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="exit"
+        aria-labelledby="exit-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel">
+          <p class="menu-eyebrow">Expedition suspended</p>
+          <h2 class="panel-title" id="exit-title">Exit</h2>
+          <p class="panel-description">
+            Close this browser tab or window to leave the game.
+          </p>
+
+          <button class="menu-button menu-button-primary back-button" data-action="menu">
+            Return to menu
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="playing"
+        aria-labelledby="playing-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel">
+          <p class="menu-eyebrow">Expedition state · active</p>
+          <h2 class="panel-title" id="playing-title">Session initiated</h2>
+          <p class="panel-description">
+            The game state is active. Gameplay systems will arrive in a later
+            phase.
+          </p>
+
+          <button class="menu-button back-button" data-action="menu">
+            Return to menu
+          </button>
+        </div>
+      </section>
     </main>
   </body>
 </html>

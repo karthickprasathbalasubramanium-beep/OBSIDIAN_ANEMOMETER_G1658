@@ -1,0 +1,23 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and IDE settings
+.vscode/
+.idea/
+*.swn
+*.swp
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Generated output and coverage
+dist/
+build/
+coverage/
+
+# Dependency directories (not used by the initial scaffold)
+node_modules/

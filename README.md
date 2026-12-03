@@ -1,12 +1,12 @@
 # G1658 - OBSIDIAN ANEMOMETER
 
-An HTML5 game project scaffold built with HTML5, CSS3, vanilla JavaScript, and
-the Canvas API. This repository currently contains the Phase 01 project
-structure only. Gameplay and game systems have not been implemented.
+An HTML5 game project built with HTML5, CSS3, vanilla JavaScript, and the
+Canvas API. The project currently includes its Phase 02 responsive canvas
+foundation. Gameplay and game systems have not been implemented.
 
 ## Project status
 
-- **Current phase:** Phase 01 — Project foundation and structure
+- **Current phase:** Phase 02 — Canvas game foundation
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -44,13 +44,13 @@ preserved by Git.
 
 1. **Project foundation and structure** — Create the repository scaffold,
    entry page, stylesheet, asset directories, source-file placeholders, and
-   project documentation. *(Current; complete.)*
-2. **Design specification** — Define the game concept, core loop, controls,
+   project documentation. *(Complete.)*
+2. **Canvas game foundation** — Set up the responsive canvas, rendering loop,
+   loading presentation, and aspect-ratio handling. *(Current; complete.)*
+3. **Design specification** — Define the game concept, core loop, controls,
    visual direction, and target experience.
-3. **Technical architecture** — Establish module responsibilities, runtime
+4. **Technical architecture** — Establish module responsibilities, runtime
    configuration, and the game lifecycle.
-4. **Canvas rendering foundation** — Set up canvas sizing, render scheduling,
-   and coordinate conventions.
 5. **Player entity** — Implement the player representation, state, and
    rendering.
 6. **Input handling** — Add and validate keyboard, pointer, or other selected
@@ -83,9 +83,12 @@ preserved by Git.
 
 ## Source file responsibilities
 
-JavaScript files are placeholders at this phase; no gameplay code is included.
+The JavaScript modules remain focused on their planned responsibilities; only
+the canvas foundation and initialization loop are active. No gameplay code is
+included.
 
-- `js/main.js` — Future application entry point and top-level initialization.
+- `js/main.js` — Canvas initialization, responsive rendering, startup display,
+  and animation lifecycle.
 - `js/player.js` — Future player entity state and behavior.
 - `js/physics.js` — Future movement, forces, and collision calculations.
 - `js/anemometer.js` — Future anemometer mechanic and related state.

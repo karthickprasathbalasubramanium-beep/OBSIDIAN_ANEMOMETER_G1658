@@ -26,10 +26,61 @@ reduced-motion-aware screen transitions.
 
 ## Project status
 
-- **Current phase:** Phase 19 — Complete game testing (complete)
+- **Current phase:** Phase 20 — Final release prepared (deployment awaits approval)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
+
+## Game instructions
+
+Start with **Play** and follow the level and puzzle objectives shown on screen.
+Build and manage wind pressure, operate the mechanisms, avoid timed hazards,
+and reach the beacon to complete each level. Completing THE BROKEN WIND TOWER
+unlocks THE STORM ENGINE. Puzzle switches can be operated from the on-screen
+controls or by moving near a switch and using the interact key.
+
+| Action | Keys |
+| --- | --- |
+| Move | `A` / `D` or `←` / `→` |
+| Jump | `W`, `↑`, or `Space` |
+| Interact with a nearby switch | `E` |
+| Toggle anemometer inspection | `F` |
+| Pause or resume | `Escape` or `P` |
+| Restart the current level | `R` |
+
+Use the **Settings** screen to adjust atmosphere and audio. Puzzle switches and
+menu actions are also available by clicking their on-screen controls.
+
+## Release build and deployment
+
+This is a static HTML/CSS/JavaScript game. The production build is the project
+root: open `index.html` locally or serve the root directory as static files.
+There is no bundling, build command, package install, or generated `dist/`
+directory. The page uses relative stylesheet and script paths; no external
+assets or third-party runtime services are required.
+
+The release smoke test ran in the embedded Chromium browser available in the
+development environment. Canvas 2D and `requestAnimationFrame` are required;
+Web Audio is optional and has a graceful unsupported-browser path. Firefox and
+Safari were not available for direct compatibility testing.
+
+### GitHub Pages setup
+
+The configured repository is
+`karthickprasathbalasubramanium-beep/OBSIDIAN_ANEMOMETER_G1658`. Deployment has
+not been enabled or published. After reviewing and approving the release:
+
+1. Push the approved source and documentation to the repository's `main`
+   branch.
+2. On GitHub, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select branch **main** and folder **/(root)**, then save.
+5. Wait for the Pages deployment to complete and open
+   `https://karthickprasathbalasubramanium-beep.github.io/OBSIDIAN_ANEMOMETER_G1658/`.
+   Verify the menu, controls, and both levels from the published URL.
+
+No publishing workflow was added, and no push or Pages configuration was
+performed as part of this preparation.
 
 ## Project structure
 
@@ -117,7 +168,7 @@ preserved by Git.
     and input methods, validate gameplay, and review performance. *(Complete;
     see QA record below.)*
 20. **Release preparation** — Package the build, update release documentation,
-    and prepare the final delivery.
+    and prepare the final delivery. *(Prepared; publication awaits approval.)*
 
 ## Phase 19 QA record
 
@@ -142,6 +193,20 @@ provide a reliable memory-growth measurement.
 **Known limitation:** camera follow from Phase 5 is not implemented. Both
 levels currently fit the fixed 1600×900 game scene; the renderer scales that
 scene to the viewport rather than scrolling a camera.
+
+## Phase 20 release check
+
+- The repository contains 23 tracked project files. All 15 deferred JavaScript
+  scripts and the stylesheet referenced by `index.html` exist at their
+  relative paths, and the expected game globals and Canvas context initialize.
+- All source files were retained. No unused source files were identified;
+  empty asset folders intentionally contain only `.gitkeep` placeholders.
+- No external runtime assets, build output, package installation, or publishing
+  workflow is required. Canvas rendering caps device-pixel ratio at 2.
+- The project was smoke-tested in the available Chromium environment. Other
+  browser engines were not available for direct release testing.
+- The configured Git remote matches the repository listed above. No commit,
+  push, or deployment was performed during release preparation.
 
 ## Source file responsibilities
 

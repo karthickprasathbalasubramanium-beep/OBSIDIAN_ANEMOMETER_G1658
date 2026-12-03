@@ -24,6 +24,7 @@ class Game {
     this.elapsedSeconds = 0;
     this.state = "menu";
     this.motionEnabled = true;
+    this.environment = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -51,6 +52,10 @@ class Game {
       throw new Error("The game UI module must load before the game engine.");
     }
 
+    if (typeof window.VolcanicEnvironment !== "function") {
+      throw new Error("The volcanic environment module failed to load.");
+    }
+
     this.ui = new window.GameUI({
       onPlay: () => this.setState("playing"),
       onReturnToMenu: () => this.setState("menu"),
@@ -59,6 +64,7 @@ class Game {
       },
     });
 
+    this.environment = new window.VolcanicEnvironment();
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();
@@ -193,14 +199,7 @@ class Game {
   }
 
   renderScene() {
-    const context = this.context;
-    const sceneGradient = context.createLinearGradient(0, 0, 0, SCENE_HEIGHT);
-    sceneGradient.addColorStop(0, "#111114");
-    sceneGradient.addColorStop(0.55, "#0b0b0e");
-    sceneGradient.addColorStop(1, "#100c0b");
-    context.fillStyle = sceneGradient;
-    context.fillRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
-
+    this.environment.render(this.context, this.elapsedSeconds);
     this.renderParticles();
     this.renderFrameDetails();
   }

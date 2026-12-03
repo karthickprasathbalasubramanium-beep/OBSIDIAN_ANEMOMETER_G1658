@@ -1,12 +1,13 @@
 # G1658 - OBSIDIAN ANEMOMETER
 
 An HTML5 game project built with HTML5, CSS3, vanilla JavaScript, and the
-Canvas API. The project includes a responsive canvas foundation and the Phase
-03 main menu. Gameplay mechanics have not been implemented.
+Canvas API. The project includes a responsive canvas foundation, a Phase 03
+main menu, and a procedurally rendered volcanic environment. Gameplay
+mechanics have not been implemented.
 
 ## Project status
 
-- **Current phase:** Phase 03 — Main menu
+- **Current phase:** Phase 04 — Environment background
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -22,6 +23,7 @@ G1658-OBSIDIAN-ANEMOMETER/
 │   └── sprites/
 ├── js/
 │   ├── anemometer.js
+│   ├── environment.js
 │   ├── levels.js
 │   ├── main.js
 │   ├── obstacles.js
@@ -49,8 +51,8 @@ preserved by Git.
    loading presentation, and aspect-ratio handling. *(Current; complete.)*
 3. **Main menu** — Present the title, menu navigation, settings, credits, and
    a clear transition into the initial game state. *(Current; complete.)*
-4. **Technical architecture** — Establish module responsibilities, runtime
-   configuration, and the game lifecycle.
+4. **Environment background** — Render a layered volcanic landscape with
+   parallax, lava lighting, and ambient motion. *(Current; complete.)*
 5. **Player entity** — Implement the player representation, state, and
    rendering.
 6. **Input handling** — Add and validate keyboard, pointer, or other selected
@@ -84,11 +86,13 @@ preserved by Git.
 ## Source file responsibilities
 
 The JavaScript modules remain focused on their planned responsibilities. The
-canvas foundation, ambient particle rendering, and menu state transitions are
-active; gameplay mechanics are not included.
+canvas foundation, main-menu state transitions, and cached procedural
+environment layers are active; gameplay mechanics are not included.
 
-- `js/main.js` — Canvas initialization, responsive particle rendering, game
-  state, and animation lifecycle.
+- `js/main.js` — Canvas initialization, responsive rendering, game state, and
+  animation lifecycle.
+- `js/environment.js` — Procedural sky, volcanic ridges, foreground rocks,
+  parallax layers, and animated lava.
 - `js/player.js` — Future player entity state and behavior.
 - `js/physics.js` — Future movement, forces, and collision calculations.
 - `js/anemometer.js` — Future anemometer mechanic and related state.

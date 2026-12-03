@@ -18,6 +18,7 @@
     <script src="js/levels.js" defer></script>
     <script src="js/player.js" defer></script>
     <script src="js/input.js" defer></script>
+    <script src="js/progress.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
@@ -62,6 +63,7 @@
           </nav>
 
           <p class="menu-footnote">Press play to begin your expedition</p>
+          <p class="menu-progress" id="menu-progress" aria-live="polite"></p>
         </div>
       </section>
 
@@ -250,14 +252,68 @@
         aria-labelledby="level-complete-title"
         hidden
       >
-        <div class="menu-panel secondary-panel">
+        <div class="menu-panel secondary-panel outcome-panel victory-panel">
           <p class="menu-eyebrow">Tower signal restored</p>
+          <div class="victory-mark" aria-hidden="true">✦</div>
           <h2 class="panel-title" id="level-complete-title">The Broken Wind Tower</h2>
           <p class="panel-description" id="level-complete-message">
             Level complete.
           </p>
+          <div class="outcome-stats" aria-label="Completion statistics">
+            <div class="outcome-stat">
+              <span>Time</span>
+              <strong id="victory-time">0:00</strong>
+            </div>
+            <div class="outcome-stat">
+              <span>Lava deaths</span>
+              <strong id="victory-deaths">0</strong>
+            </div>
+            <div class="outcome-stat">
+              <span>Retries</span>
+              <strong id="victory-retries">0</strong>
+            </div>
+          </div>
+          <p class="progress-save-status" id="progress-save-status" aria-live="polite"></p>
           <button class="menu-button menu-button-primary" data-action="restart-level">
             Replay level
+          </button>
+          <button class="menu-button back-button" data-action="menu">
+            Return to main menu
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="game-over"
+        aria-labelledby="game-over-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel outcome-panel game-over-panel">
+          <p class="menu-eyebrow">Expedition lost</p>
+          <h2 class="panel-title" id="game-over-title">Game Over</h2>
+          <p class="panel-description" id="game-over-message">
+            The expedition has ended.
+          </p>
+          <div class="outcome-stats" aria-label="Attempt statistics">
+            <div class="outcome-stat">
+              <span>Deaths</span>
+              <strong id="game-over-deaths">0 / 3</strong>
+            </div>
+            <div class="outcome-stat">
+              <span>Time</span>
+              <strong id="game-over-time">0:00</strong>
+            </div>
+            <div class="outcome-stat">
+              <span>Checkpoint</span>
+              <strong id="game-over-checkpoint">Western Lookout</strong>
+            </div>
+          </div>
+          <button class="menu-button menu-button-primary" data-action="continue">
+            Continue from checkpoint
+          </button>
+          <button class="menu-button" data-action="retry">
+            Retry level
           </button>
           <button class="menu-button back-button" data-action="menu">
             Return to main menu

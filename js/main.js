@@ -5,6 +5,7 @@ const SCENE_HEIGHT = 900;
 const MAX_DELTA_SECONDS = 0.05;
 const MAX_PIXEL_RATIO = 2;
 const PARTICLE_COUNT = 54;
+const MAX_DEATHS_PER_ATTEMPT = 3;
 
 class Game {
   constructor(canvas) {
@@ -32,6 +33,9 @@ class Game {
     this.player = null;
     this.levelManager = null;
     this.inputManager = null;
+    this.progressManager = null;
+    this.runStats = null;
+    this.deathsThisAttempt = 0;
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
@@ -95,6 +99,10 @@ class Game {
       throw new Error("The wind puzzle module or its configurations failed to load.");
     }
 
+    if (typeof window.GameProgress !== "function") {
+      throw new Error("The game progress module must load before the game engine.");
+    }
+
     this.levelManager = new window.LevelManager(window.LEVEL_ONE_CONFIG);
     const puzzleConfig = window.WIND_PUZZLE_CONFIGS[this.levelManager.puzzleId];
     if (!puzzleConfig) {
@@ -121,6 +129,8 @@ class Game {
       maxX: this.levelManager.bounds.right,
     });
     this.levelManager.reset(this.player);
+    this.progressManager = new window.GameProgress();
+    this.resetRunStats();
     this.inputManager = new window.InputManager({
       bindings:
         window.GAME_INPUT_BINDINGS || window.DEFAULT_INPUT_BINDINGS,
@@ -130,6 +140,7 @@ class Game {
 
     this.ui = new window.GameUI({
       onPlay: () => {
+        this.resetRunStats();
         this.puzzle.reset();
         this.puzzle.start();
         this.levelManager.reset(this.player);
@@ -141,6 +152,7 @@ class Game {
       onReturnToMenu: () => this.setState("menu"),
       onResume: () => this.resumeGame(),
       onRestart: () => this.restartGame(),
+      onContinue: () => this.continueGame(),
       onMotionChange: (enabled) => {
         this.motionEnabled = enabled;
       },
@@ -158,6 +170,7 @@ class Game {
     });
     this.ui.updateControlInstructions(this.inputManager.getInstructions());
     this.ui.updateLevelStatus(this.levelManager.getStatus());
+    this.ui.updateProgress(this.progressManager.getSnapshot());
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();
@@ -170,7 +183,8 @@ class Game {
       state !== "menu" &&
       state !== "playing" &&
       state !== "paused" &&
-      state !== "completed"
+      state !== "completed" &&
+      state !== "game-over"
     ) {
       throw new Error(`Unknown game state: ${state}`);
     }
@@ -240,9 +254,19 @@ class Game {
     if (
       this.state !== "playing" &&
       this.state !== "paused" &&
-      this.state !== "completed"
+      this.state !== "completed" &&
+      this.state !== "game-over"
     ) {
       return;
+    }
+
+    const previousState = this.state;
+    if (previousState === "completed") {
+      this.resetRunStats();
+      this.runStats.retries = 1;
+    } else {
+      this.runStats.retries += 1;
+      this.deathsThisAttempt = 0;
     }
 
     this.puzzle.reset();
@@ -251,7 +275,7 @@ class Game {
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = this.puzzle.state;
 
-    if (this.state !== "playing") {
+    if (previousState !== "playing") {
       this.setState("playing");
       this.ui.showScreen("playing", false);
       this.canvas.focus();
@@ -260,6 +284,48 @@ class Game {
     this.ui.updatePuzzle(this.puzzle.getSnapshot());
     this.ui.updateLevelStatus(this.levelManager.getStatus());
     this.ui.updateControlFeedback("Level restarted from the western lookout.");
+  }
+
+  continueGame() {
+    if (this.state !== "game-over") {
+      return;
+    }
+
+    this.deathsThisAttempt = 0;
+    this.runStats.continues += 1;
+    this.puzzle.reset();
+    this.puzzle.start();
+    this.puzzleUiElapsed = 0;
+    this.lastPuzzleUiState = this.puzzle.state;
+    this.ui.updateLevelStatus(
+      this.levelManager.continueAtCheckpoint(this.player),
+    );
+    this.setState("playing");
+    this.ui.showScreen("playing", false);
+    this.ui.updatePuzzle(this.puzzle.getSnapshot());
+    this.ui.updateControlFeedback("Expedition continued from the active checkpoint.");
+    this.canvas.focus();
+  }
+
+  resetRunStats() {
+    this.runStats = {
+      elapsedSeconds: 0,
+      deaths: 0,
+      retries: 0,
+      continues: 0,
+    };
+    this.deathsThisAttempt = 0;
+  }
+
+  showGameOver(message) {
+    this.setState("game-over");
+    this.ui.updateGameOver(
+      message,
+      { ...this.runStats, deaths: this.deathsThisAttempt },
+      this.levelManager.getStatus().checkpoint,
+      MAX_DEATHS_PER_ATTEMPT,
+    );
+    this.ui.showScreen("game-over");
   }
 
   handleResize() {
@@ -303,13 +369,18 @@ class Game {
   }
 
   update(deltaTime) {
-    if (this.state !== "paused" && this.state !== "completed") {
+    if (
+      this.state !== "paused" &&
+      this.state !== "completed" &&
+      this.state !== "game-over"
+    ) {
       this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
       this.anemometer.update(deltaTime);
       this.tower.update(deltaTime, this.windSystem, this.anemometer);
     }
 
     if (this.state === "playing") {
+      this.runStats.elapsedSeconds += deltaTime;
       this.player.update(
         deltaTime,
         this.inputManager.getMovementAxis(),
@@ -320,10 +391,33 @@ class Game {
       const levelEvent = this.levelManager.update(this.player, this.puzzle);
       if (levelEvent) {
         this.ui.updateLevelStatus(this.levelManager.getStatus());
+        if (levelEvent.type === "respawn") {
+          this.runStats.deaths += 1;
+          this.deathsThisAttempt += 1;
+          if (this.deathsThisAttempt >= MAX_DEATHS_PER_ATTEMPT) {
+            this.showGameOver(
+              levelEvent.cause === "lava"
+                ? "The lava claimed the expedition after three deaths."
+                : "The expedition crossed the level boundary too many times.",
+            );
+          }
+        }
         if (levelEvent.type === "complete") {
           this.setState("completed");
           this.ui.showScreen("level-complete");
+          this.progressManager.recordCompletion(
+            this.levelManager.id,
+            this.runStats,
+          );
+          this.ui.updateVictoryStats(
+            this.runStats,
+            this.progressManager.getSnapshot(),
+          );
         }
+      }
+
+      if (this.state === "playing" && this.puzzle.state === "failed") {
+        this.showGameOver(this.puzzle.getSnapshot().feedback);
       }
 
       const puzzleStateChanged = this.puzzle.state !== this.lastPuzzleUiState;
@@ -422,7 +516,8 @@ class Game {
     if (
       this.state === "playing" ||
       this.state === "paused" ||
-      this.state === "completed"
+      this.state === "completed" ||
+      this.state === "game-over"
     ) {
       this.levelManager.render(this.context, this.elapsedSeconds);
     }
@@ -439,7 +534,8 @@ class Game {
     if (
       this.state === "playing" ||
       this.state === "paused" ||
-      this.state === "completed"
+      this.state === "completed" ||
+      this.state === "game-over"
     ) {
       this.puzzle.render(this.context);
       this.player.render(this.context);
@@ -503,7 +599,9 @@ class Game {
           ? "SESSION PAUSED"
           : this.state === "completed"
             ? "LEVEL COMPLETE"
-          : "MAIN MENU",
+            : this.state === "game-over"
+              ? "EXPEDITION LOST"
+              : "MAIN MENU",
       SCENE_WIDTH - 86,
       96,
     );

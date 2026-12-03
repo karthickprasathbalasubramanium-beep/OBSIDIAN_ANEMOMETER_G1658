@@ -6,6 +6,7 @@ class GameUI {
     onReturnToMenu,
     onResume,
     onRestart,
+    onContinue,
     onMotionChange,
     onPuzzleSwitch,
     onPuzzleReset,
@@ -33,6 +34,15 @@ class GameUI {
     this.levelStatus = document.getElementById("level-status");
     this.levelCompleteTitle = document.getElementById("level-complete-title");
     this.levelCompleteMessage = document.getElementById("level-complete-message");
+    this.menuProgress = document.getElementById("menu-progress");
+    this.victoryTime = document.getElementById("victory-time");
+    this.victoryDeaths = document.getElementById("victory-deaths");
+    this.victoryRetries = document.getElementById("victory-retries");
+    this.progressSaveStatus = document.getElementById("progress-save-status");
+    this.gameOverMessage = document.getElementById("game-over-message");
+    this.gameOverDeaths = document.getElementById("game-over-deaths");
+    this.gameOverTime = document.getElementById("game-over-time");
+    this.gameOverCheckpoint = document.getElementById("game-over-checkpoint");
     this.puzzleSwitches = Array.from(
       this.root.querySelectorAll("button[data-switch]"),
     );
@@ -40,6 +50,7 @@ class GameUI {
     this.onReturnToMenu = onReturnToMenu;
     this.onResume = onResume;
     this.onRestart = onRestart;
+    this.onContinue = onContinue;
     this.onMotionChange = onMotionChange;
     this.onPuzzleSwitch = onPuzzleSwitch;
     this.onPuzzleReset = onPuzzleReset;
@@ -62,11 +73,21 @@ class GameUI {
       !(this.levelStatus instanceof HTMLElement) ||
       !(this.levelCompleteTitle instanceof HTMLElement) ||
       !(this.levelCompleteMessage instanceof HTMLElement) ||
+      !(this.menuProgress instanceof HTMLElement) ||
+      !(this.victoryTime instanceof HTMLElement) ||
+      !(this.victoryDeaths instanceof HTMLElement) ||
+      !(this.victoryRetries instanceof HTMLElement) ||
+      !(this.progressSaveStatus instanceof HTMLElement) ||
+      !(this.gameOverMessage instanceof HTMLElement) ||
+      !(this.gameOverDeaths instanceof HTMLElement) ||
+      !(this.gameOverTime instanceof HTMLElement) ||
+      !(this.gameOverCheckpoint instanceof HTMLElement) ||
       this.puzzleSwitches.length === 0 ||
       typeof this.onPlay !== "function" ||
       typeof this.onReturnToMenu !== "function" ||
       typeof this.onResume !== "function" ||
       typeof this.onRestart !== "function" ||
+      typeof this.onContinue !== "function" ||
       typeof this.onMotionChange !== "function" ||
       typeof this.onPuzzleSwitch !== "function" ||
       typeof this.onPuzzleReset !== "function"
@@ -119,6 +140,12 @@ class GameUI {
         break;
       case "restart-level":
         this.onRestart();
+        break;
+      case "retry":
+        this.onRestart();
+        break;
+      case "continue":
+        this.onContinue();
         break;
       case "puzzle-switch":
         if (!button.dataset.switch) {
@@ -214,6 +241,73 @@ class GameUI {
     this.levelStatus.dataset.state = status.completed ? "complete" : "active";
     this.levelCompleteTitle.textContent = status.name;
     this.levelCompleteMessage.textContent = status.message;
+  }
+
+  updateProgress(snapshot) {
+    if (
+      !snapshot ||
+      !Array.isArray(snapshot.completedLevels) ||
+      typeof snapshot.storageAvailable !== "boolean" ||
+      typeof snapshot.storageMessage !== "string"
+    ) {
+      throw new TypeError("The saved progress snapshot is invalid.");
+    }
+
+    const completed = snapshot.completedLevels.includes("broken-wind-tower");
+    this.menuProgress.textContent = !snapshot.storageAvailable
+      ? snapshot.storageMessage
+      : completed
+        ? "Level 01 complete · Progress saved locally."
+        : "Progress will be saved locally when you complete the level.";
+  }
+
+  updateVictoryStats(stats, progress) {
+    if (
+      !stats ||
+      !Number.isFinite(stats.elapsedSeconds) ||
+      !Number.isInteger(stats.deaths) ||
+      !Number.isInteger(stats.retries) ||
+      !progress ||
+      !Array.isArray(progress.completedLevels) ||
+      typeof progress.storageAvailable !== "boolean" ||
+      typeof progress.storageMessage !== "string"
+    ) {
+      throw new TypeError("Victory statistics or saved progress are invalid.");
+    }
+
+    this.victoryTime.textContent = this.formatDuration(stats.elapsedSeconds);
+    this.victoryDeaths.textContent = String(stats.deaths);
+    this.victoryRetries.textContent = String(stats.retries);
+    this.progressSaveStatus.textContent = progress.storageAvailable
+      ? `Local progress saved · ${progress.completedLevels.length} level${progress.completedLevels.length === 1 ? "" : "s"} complete.`
+      : progress.storageMessage;
+    this.updateProgress(progress);
+  }
+
+  updateGameOver(message, stats, checkpointName, deathLimit) {
+    if (
+      typeof message !== "string" ||
+      !stats ||
+      !Number.isInteger(stats.deaths) ||
+      !Number.isFinite(stats.elapsedSeconds) ||
+      typeof checkpointName !== "string" ||
+      !Number.isInteger(deathLimit) ||
+      deathLimit <= 0
+    ) {
+      throw new TypeError("Game-over details are invalid.");
+    }
+
+    this.gameOverMessage.textContent = message;
+    this.gameOverDeaths.textContent = `${stats.deaths} / ${deathLimit}`;
+    this.gameOverTime.textContent = this.formatDuration(stats.elapsedSeconds);
+    this.gameOverCheckpoint.textContent = checkpointName;
+  }
+
+  formatDuration(seconds) {
+    const totalSeconds = Math.floor(seconds);
+    const minutes = Math.floor(totalSeconds / 60);
+    const remainingSeconds = String(totalSeconds % 60).padStart(2, "0");
+    return `${minutes}:${remainingSeconds}`;
   }
 
   showScreen(screen, focusFirst = true) {

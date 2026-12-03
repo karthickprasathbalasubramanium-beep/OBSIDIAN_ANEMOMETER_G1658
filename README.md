@@ -8,11 +8,13 @@ live instrument gauges, plus a reusable wind-driven pressure-lock puzzle.
 Phase 11 adds configurable keyboard input, player movement and jumping,
 interaction controls, and pause/restart flow. Phase 12 adds the first
 configurable, playable level, including platforms, lava hazards, checkpoints,
-and a tower restoration objective. Level two has not been implemented.
+and a tower restoration objective. Phase 13 adds victory and game-over flows,
+completion statistics, and browser-local progress. Level two has not been
+implemented.
 
 ## Project status
 
-- **Current phase:** Phase 12 — Level one (complete)
+- **Current phase:** Phase 13 — Win and lose system (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -33,6 +35,7 @@ G1658-OBSIDIAN-ANEMOMETER/
 │   ├── levels.js
 │   ├── main.js
 │   ├── obstacles.js
+│   ├── progress.js
 │   ├── physics.js
 │   ├── player.js
 │   ├── puzzles.js
@@ -80,8 +83,9 @@ preserved by Git.
 12. **Level one** — Create the first playable level with configurable layout,
     platforms, lava hazards, checkpoints, spawn, boundaries, and completion
     objective. *(Complete.)*
-13. **Level two** — Create the second level and introduce its intended
-    progression.
+13. **Win and lose system** — Detect deaths, hazards, puzzle failures, and
+    completion; add outcome screens, statistics, and locally saved progress.
+    *(Complete.)*
 14. **Game states and flow** — Add menu, active play, pause, completion, and
     failure transitions.
 15. **User interface and feedback** — Present controls, status, and gameplay
@@ -103,8 +107,8 @@ canvas foundation, main-menu state transitions, cached procedural environment
 layers, rendered anemometer, wind simulation, telemetry gauges, and a reusable
 wind-puzzle system are active.
 
-- `js/main.js` — Canvas initialization, responsive rendering, game state, and
-  animation lifecycle.
+- `js/main.js` — Canvas initialization, responsive rendering, game state,
+  outcome transitions, and animation lifecycle.
 - `js/environment.js` — Procedural sky, volcanic ridges, foreground rocks,
   parallax layers, and animated lava.
 - `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
@@ -120,12 +124,14 @@ wind-puzzle system are active.
 - `js/tower.js` — Responsive industrial tower structure and smoothed wind,
   direction, rotor-speed, and pressure gauges.
 - `js/levels.js` — Configurable level loading, boundaries, checkpoints,
-  objectives, and completion state.
+  objectives, death/respawn events, and completion state.
+- `js/progress.js` — Validated level completion records and best statistics
+  stored in browser local storage.
 - `js/obstacles.js` — Reusable platform and lava-hazard rendering and collision
   queries.
-- `js/ui.js` — Menu, play, pause, and level-complete screens; action routing;
-  level and checkpoint status; control instructions and feedback; focus
-  handling; and motion settings.
+- `js/ui.js` — Menu, play, pause, victory, and game-over screens; action
+  routing; level status, outcome statistics, saved-progress feedback, control
+  instructions, focus handling, and motion settings.
 - `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
   tower placements, platforms, hazards, checkpoints, and exit objective.
 - `levels/level2.js` — Future data and configuration for the second level.

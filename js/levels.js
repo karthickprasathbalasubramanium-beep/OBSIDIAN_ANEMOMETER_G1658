@@ -150,6 +150,18 @@ class LevelManager {
     }
   }
 
+  continueAtCheckpoint(player) {
+    if (!player || typeof player.reset !== "function") {
+      throw new TypeError("Continuing requires a player that can be reset.");
+    }
+
+    const checkpoint = this.checkpoints[this.activeCheckpointIndex];
+    player.reset(checkpoint.spawn);
+    this.goalMessageShown = false;
+    this.message = `Continued from ${checkpoint.name}.`;
+    return this.getStatus();
+  }
+
   hasPlatformSupport(player) {
     return this.obstacles.hasPlatformSupport(player);
   }
@@ -183,7 +195,12 @@ class LevelManager {
       this.message = hazard
         ? `${hazard.label} reached. Returned to ${checkpoint.name}.`
         : `Boundary reached. Returned to ${checkpoint.name}.`;
-      return { type: "respawn", message: this.message };
+      return {
+        type: "respawn",
+        message: this.message,
+        cause: hazard ? "lava" : "fall",
+        hazardId: hazard ? hazard.id : null,
+      };
     }
 
     if (player.onGround) {

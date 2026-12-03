@@ -12,6 +12,7 @@
     <script src="js/physics.js" defer></script>
     <script src="js/anemometer.js" defer></script>
     <script src="js/tower.js" defer></script>
+    <script src="js/puzzles.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
@@ -130,14 +131,79 @@
         aria-labelledby="playing-title"
         hidden
       >
-        <div class="menu-panel secondary-panel">
-          <p class="menu-eyebrow">Expedition state · active</p>
-          <h2 class="panel-title" id="playing-title">Session initiated</h2>
-          <p class="panel-description">
-            The game state is active. Gameplay systems will arrive in a later
-            phase.
+        <div class="menu-panel puzzle-hud">
+          <p class="menu-eyebrow">Wind system · active</p>
+          <h2 class="puzzle-title" id="playing-title">Pressure Lock</h2>
+          <p class="puzzle-objective" id="puzzle-objective"></p>
+
+          <div class="puzzle-readouts">
+            <div class="puzzle-readout">
+              <span>Chamber pressure</span>
+              <strong id="puzzle-pressure">0 / 48</strong>
+            </div>
+            <div class="puzzle-readout">
+              <span>Time remaining</span>
+              <strong id="puzzle-time">100s</strong>
+            </div>
+          </div>
+          <progress
+            class="puzzle-pressure-meter"
+            id="puzzle-pressure-meter"
+            max="1"
+            value="0"
+            aria-label="Chamber pressure"
+          ></progress>
+          <p class="puzzle-status" id="puzzle-status" data-state="ready">READY</p>
+          <p class="puzzle-feedback" id="puzzle-feedback" aria-live="polite">
+            Ready to begin.
           </p>
 
+          <div class="puzzle-switches" aria-label="Mechanical switches">
+            <button
+              class="puzzle-switch"
+              type="button"
+              data-action="puzzle-switch"
+              data-switch="intake"
+              aria-pressed="false"
+            >
+              <span>Wind intake</span>
+              <span class="switch-indicator">OFF</span>
+            </button>
+            <button
+              class="puzzle-switch"
+              type="button"
+              data-action="puzzle-switch"
+              data-switch="north-clutch"
+              aria-pressed="false"
+            >
+              <span>North gear clutch</span>
+              <span class="switch-indicator">OFF</span>
+            </button>
+            <button
+              class="puzzle-switch"
+              type="button"
+              data-action="puzzle-switch"
+              data-switch="south-clutch"
+              aria-pressed="false"
+            >
+              <span>South gear clutch</span>
+              <span class="switch-indicator">OFF</span>
+            </button>
+            <button
+              class="puzzle-switch"
+              type="button"
+              data-action="puzzle-switch"
+              data-switch="vent"
+              aria-pressed="false"
+            >
+              <span>Pressure vent</span>
+              <span class="switch-indicator">OFF</span>
+            </button>
+          </div>
+
+          <button class="menu-button puzzle-reset" data-action="puzzle-reset">
+            Reset puzzle
+          </button>
           <button class="menu-button back-button" data-action="menu">
             Return to menu
           </button>

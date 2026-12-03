@@ -28,6 +28,9 @@ class Game {
     this.windSystem = null;
     this.anemometer = null;
     this.tower = null;
+    this.puzzle = null;
+    this.puzzleUiElapsed = 0;
+    this.lastPuzzleUiState = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -71,11 +74,42 @@ class Game {
       throw new Error("The industrial tower module failed to load.");
     }
 
+    if (
+      typeof window.WindPuzzle !== "function" ||
+      !window.WIND_PUZZLE_CONFIGS ||
+      !window.WIND_PUZZLE_CONFIGS.pressureLock
+    ) {
+      throw new Error("The wind puzzle module or its configuration failed to load.");
+    }
+
+    this.puzzle = new window.WindPuzzle(
+      window.WIND_PUZZLE_CONFIGS.pressureLock,
+    );
+
     this.ui = new window.GameUI({
-      onPlay: () => this.setState("playing"),
+      onPlay: () => {
+        if (this.puzzle.state === "success" || this.puzzle.state === "failed") {
+          this.puzzle.reset();
+        }
+        this.puzzle.start();
+        this.setState("playing");
+        this.lastPuzzleUiState = this.puzzle.state;
+        this.ui.updatePuzzle(this.puzzle.getSnapshot());
+      },
       onReturnToMenu: () => this.setState("menu"),
       onMotionChange: (enabled) => {
         this.motionEnabled = enabled;
+      },
+      onPuzzleSwitch: (switchId) => {
+        this.puzzle.toggleSwitch(switchId);
+        this.ui.updatePuzzle(this.puzzle.getSnapshot());
+      },
+      onPuzzleReset: () => {
+        this.puzzle.reset();
+        this.puzzle.start();
+        this.puzzleUiElapsed = 0;
+        this.lastPuzzleUiState = this.puzzle.state;
+        this.ui.updatePuzzle(this.puzzle.getSnapshot());
       },
     });
 
@@ -149,6 +183,23 @@ class Game {
     this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
     this.anemometer.update(deltaTime);
     this.tower.update(deltaTime, this.windSystem, this.anemometer);
+
+    if (this.state === "playing") {
+      this.puzzle.update(deltaTime, this.windSystem);
+      const puzzleStateChanged = this.puzzle.state !== this.lastPuzzleUiState;
+      if (this.puzzle.state === "active") {
+        this.puzzleUiElapsed += deltaTime;
+      }
+
+      if (
+        puzzleStateChanged ||
+        (this.puzzle.state === "active" && this.puzzleUiElapsed >= 0.1)
+      ) {
+        this.puzzleUiElapsed = 0;
+        this.lastPuzzleUiState = this.puzzle.state;
+        this.ui.updatePuzzle(this.puzzle.getSnapshot());
+      }
+    }
 
     if (!this.motionEnabled) {
       return;
@@ -238,6 +289,9 @@ class Game {
     this.tower.renderStructure(this.context);
     this.anemometer.render(this.context);
     this.tower.renderGauges(this.context);
+    if (this.state === "playing") {
+      this.puzzle.render(this.context);
+    }
     this.renderFrameDetails();
   }
 

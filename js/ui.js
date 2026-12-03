@@ -1,7 +1,13 @@
 // Owns menu screens, button routing, focus handling, and visual settings.
 
 class GameUI {
-  constructor({ onPlay, onReturnToMenu, onMotionChange }) {
+  constructor({
+    onPlay,
+    onReturnToMenu,
+    onMotionChange,
+    onPuzzleSwitch,
+    onPuzzleReset,
+  }) {
     this.root = document.querySelector(".game-shell");
 
     if (!this.root) {
@@ -10,16 +16,38 @@ class GameUI {
 
     this.views = Array.from(this.root.querySelectorAll("[data-screen]"));
     this.motionToggle = document.getElementById("ambient-motion");
+    this.puzzleTitle = document.getElementById("playing-title");
+    this.puzzleObjective = document.getElementById("puzzle-objective");
+    this.puzzlePressure = document.getElementById("puzzle-pressure");
+    this.puzzlePressureMeter = document.getElementById("puzzle-pressure-meter");
+    this.puzzleTime = document.getElementById("puzzle-time");
+    this.puzzleStatus = document.getElementById("puzzle-status");
+    this.puzzleFeedback = document.getElementById("puzzle-feedback");
+    this.puzzleSwitches = Array.from(
+      this.root.querySelectorAll("button[data-switch]"),
+    );
     this.onPlay = onPlay;
     this.onReturnToMenu = onReturnToMenu;
     this.onMotionChange = onMotionChange;
+    this.onPuzzleSwitch = onPuzzleSwitch;
+    this.onPuzzleReset = onPuzzleReset;
 
     if (
       this.views.length === 0 ||
       !(this.motionToggle instanceof HTMLInputElement) ||
+      !(this.puzzleTitle instanceof HTMLElement) ||
+      !(this.puzzleObjective instanceof HTMLElement) ||
+      !(this.puzzlePressure instanceof HTMLElement) ||
+      !(this.puzzlePressureMeter instanceof HTMLProgressElement) ||
+      !(this.puzzleTime instanceof HTMLElement) ||
+      !(this.puzzleStatus instanceof HTMLElement) ||
+      !(this.puzzleFeedback instanceof HTMLElement) ||
+      this.puzzleSwitches.length === 0 ||
       typeof this.onPlay !== "function" ||
       typeof this.onReturnToMenu !== "function" ||
-      typeof this.onMotionChange !== "function"
+      typeof this.onMotionChange !== "function" ||
+      typeof this.onPuzzleSwitch !== "function" ||
+      typeof this.onPuzzleReset !== "function"
     ) {
       throw new Error("The game menu markup is incomplete.");
     }
@@ -60,8 +88,59 @@ class GameUI {
         this.showScreen("menu");
         this.onReturnToMenu();
         break;
+      case "puzzle-switch":
+        if (!button.dataset.switch) {
+          throw new Error("Puzzle switch is missing its identifier.");
+        }
+        this.onPuzzleSwitch(button.dataset.switch);
+        break;
+      case "puzzle-reset":
+        this.onPuzzleReset();
+        break;
       default:
         throw new Error(`Unknown menu action: ${button.dataset.action}`);
+    }
+  }
+
+  updatePuzzle(snapshot) {
+    if (
+      !snapshot ||
+      !Array.isArray(snapshot.switches) ||
+      !Number.isFinite(snapshot.pressure) ||
+      !Number.isFinite(snapshot.pressureRatio) ||
+      !Number.isFinite(snapshot.timeRemaining)
+    ) {
+      throw new TypeError("The puzzle status snapshot is invalid.");
+    }
+
+    this.puzzleTitle.textContent = snapshot.title;
+    this.puzzleObjective.textContent = snapshot.objective;
+    this.puzzlePressure.textContent =
+      `${snapshot.pressure.toFixed(0)} / ${snapshot.requiredPressure}`;
+    this.puzzlePressureMeter.value = snapshot.pressureRatio;
+    this.puzzleTime.textContent = `${Math.ceil(snapshot.timeRemaining)}s`;
+    this.puzzleStatus.textContent = snapshot.statusLabel;
+    this.puzzleStatus.dataset.state = snapshot.state;
+    this.puzzleFeedback.textContent = snapshot.feedback;
+
+    for (const button of this.puzzleSwitches) {
+      const state = snapshot.switches.find(
+        (item) => item.id === button.dataset.switch,
+      );
+      if (!state) {
+        throw new Error(
+          `Puzzle status is missing switch "${button.dataset.switch}".`,
+        );
+      }
+
+      button.setAttribute("aria-pressed", String(state.active));
+      button.classList.toggle("is-engaged", state.active);
+      button.disabled = snapshot.state !== "active";
+      const indicator = button.querySelector(".switch-indicator");
+      if (!indicator) {
+        throw new Error("Puzzle switch is missing its status indicator.");
+      }
+      indicator.textContent = state.active ? "ON" : "OFF";
     }
   }
 

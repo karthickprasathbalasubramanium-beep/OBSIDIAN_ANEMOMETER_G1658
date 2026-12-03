@@ -382,6 +382,24 @@ body {
   letter-spacing: 0.035em;
 }
 
+.level-objective {
+  margin: 0.25rem 0 0.35rem;
+  color: #c9bcb0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.level-status {
+  margin: 0 0 0.5rem;
+  color: #e7a078;
+  font-size: 0.6rem;
+  line-height: 1.35;
+}
+
+.level-status[data-state="complete"] {
+  color: #ffc17a;
+}
+
 .puzzle-objective {
   margin: 0.4rem 0 0.45rem;
   color: #aaa39c;

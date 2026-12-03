@@ -13,6 +13,9 @@
     <script src="js/anemometer.js" defer></script>
     <script src="js/tower.js" defer></script>
     <script src="js/puzzles.js" defer></script>
+    <script src="levels/level1.js" defer></script>
+    <script src="js/obstacles.js" defer></script>
+    <script src="js/levels.js" defer></script>
     <script src="js/player.js" defer></script>
     <script src="js/input.js" defer></script>
     <script src="js/main.js" defer></script>
@@ -136,7 +139,9 @@
         hidden
       >
         <div class="menu-panel puzzle-hud">
-          <p class="menu-eyebrow">Wind system · active</p>
+          <p class="menu-eyebrow" id="level-name">LEVEL 01 · THE BROKEN WIND TOWER</p>
+          <p class="level-objective" id="level-objective"></p>
+          <p class="level-status" id="level-status" aria-live="polite"></p>
           <h2 class="puzzle-title" id="playing-title">Pressure Lock</h2>
           <p class="puzzle-objective" id="puzzle-objective"></p>
 
@@ -232,9 +237,30 @@
           <button class="menu-button menu-button-primary" data-action="resume">
             Resume
           </button>
-          <button class="menu-button" data-action="restart">Restart puzzle</button>
+          <button class="menu-button" data-action="restart">Restart level</button>
           <button class="menu-button back-button" data-action="menu">
             Return to menu
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="level-complete"
+        aria-labelledby="level-complete-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel">
+          <p class="menu-eyebrow">Tower signal restored</p>
+          <h2 class="panel-title" id="level-complete-title">The Broken Wind Tower</h2>
+          <p class="panel-description" id="level-complete-message">
+            Level complete.
+          </p>
+          <button class="menu-button menu-button-primary" data-action="restart-level">
+            Replay level
+          </button>
+          <button class="menu-button back-button" data-action="menu">
+            Return to main menu
           </button>
         </div>
       </section>

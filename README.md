@@ -6,12 +6,13 @@ a procedurally rendered volcanic environment, and a configurable mechanical
 anemometer with a deterministic wind simulation and an industrial tower with
 live instrument gauges, plus a reusable wind-driven pressure-lock puzzle.
 Phase 11 adds configurable keyboard input, player movement and jumping,
-interaction controls, and pause/restart flow. Additional levels have not been
-implemented.
+interaction controls, and pause/restart flow. Phase 12 adds the first
+configurable, playable level, including platforms, lava hazards, checkpoints,
+and a tower restoration objective. Level two has not been implemented.
 
 ## Project status
 
-- **Current phase:** Phase 11 — Input and controls (complete)
+- **Current phase:** Phase 12 — Level one (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -76,23 +77,24 @@ preserved by Git.
 11. **Input handling** — Add configurable keyboard controls, movement and jump
     input, puzzle interaction, anemometer inspection, pause, and restart.
     *(Complete.)*
-12. **Obstacle and level data systems** — Define obstacle interactions and
-    reusable level-layout data.
-13. **Level one** — Create and tune the first playable level.
-14. **Level two** — Create the second level and introduce its intended
+12. **Level one** — Create the first playable level with configurable layout,
+    platforms, lava hazards, checkpoints, spawn, boundaries, and completion
+    objective. *(Complete.)*
+13. **Level two** — Create the second level and introduce its intended
     progression.
-15. **Game states and flow** — Add menu, active play, pause, completion, and
+14. **Game states and flow** — Add menu, active play, pause, completion, and
     failure transitions.
-16. **User interface and feedback** — Present controls, status, and gameplay
+15. **User interface and feedback** — Present controls, status, and gameplay
     feedback accessibly.
-17. **Audio** — Add and balance sound effects and any selected music.
-18. **Visual polish** — Refine effects, animation, transitions, and visual
+16. **Audio** — Add and balance sound effects and any selected music.
+17. **Visual polish** — Refine effects, animation, transitions, and visual
     consistency.
-19. **Accessibility and responsiveness** — Check usability across supported
+18. **Accessibility and responsiveness** — Check usability across supported
     viewports, input methods, and accessibility needs.
-20. **Testing, optimization, and release** — Validate gameplay, fix discovered
-    defects, review performance, prepare the release, and update final
-    documentation.
+19. **Testing and optimization** — Validate gameplay, fix discovered defects,
+    and review performance.
+20. **Release preparation** — Package the build, update release documentation,
+    and prepare the final delivery.
 
 ## Source file responsibilities
 
@@ -117,11 +119,15 @@ wind-puzzle system are active.
   state, success/failure conditions, switch feedback, and procedural rendering.
 - `js/tower.js` — Responsive industrial tower structure and smoothed wind,
   direction, rotor-speed, and pressure gauges.
-- `js/levels.js` — Future level selection and level lifecycle coordination.
-- `js/obstacles.js` — Future obstacle definitions and interactions.
-- `js/ui.js` — Menu, play, and pause screens; action routing; control
-  instructions and feedback; focus handling; and motion settings.
-- `levels/level1.js` — Future data and configuration for the first level.
+- `js/levels.js` — Configurable level loading, boundaries, checkpoints,
+  objectives, and completion state.
+- `js/obstacles.js` — Reusable platform and lava-hazard rendering and collision
+  queries.
+- `js/ui.js` — Menu, play, pause, and level-complete screens; action routing;
+  level and checkpoint status; control instructions and feedback; focus
+  handling; and motion settings.
+- `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
+  tower placements, platforms, hazards, checkpoints, and exit objective.
 - `levels/level2.js` — Future data and configuration for the second level.
 
 ## Development notes

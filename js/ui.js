@@ -28,6 +28,11 @@ class GameUI {
     this.puzzleFeedback = document.getElementById("puzzle-feedback");
     this.controlInstructions = document.getElementById("control-instructions");
     this.controlFeedback = document.getElementById("control-feedback");
+    this.levelName = document.getElementById("level-name");
+    this.levelObjective = document.getElementById("level-objective");
+    this.levelStatus = document.getElementById("level-status");
+    this.levelCompleteTitle = document.getElementById("level-complete-title");
+    this.levelCompleteMessage = document.getElementById("level-complete-message");
     this.puzzleSwitches = Array.from(
       this.root.querySelectorAll("button[data-switch]"),
     );
@@ -52,6 +57,11 @@ class GameUI {
       !(this.puzzleFeedback instanceof HTMLElement) ||
       !(this.controlInstructions instanceof HTMLElement) ||
       !(this.controlFeedback instanceof HTMLElement) ||
+      !(this.levelName instanceof HTMLElement) ||
+      !(this.levelObjective instanceof HTMLElement) ||
+      !(this.levelStatus instanceof HTMLElement) ||
+      !(this.levelCompleteTitle instanceof HTMLElement) ||
+      !(this.levelCompleteMessage instanceof HTMLElement) ||
       this.puzzleSwitches.length === 0 ||
       typeof this.onPlay !== "function" ||
       typeof this.onReturnToMenu !== "function" ||
@@ -105,6 +115,9 @@ class GameUI {
         this.onResume();
         break;
       case "restart":
+        this.onRestart();
+        break;
+      case "restart-level":
         this.onRestart();
         break;
       case "puzzle-switch":
@@ -181,6 +194,26 @@ class GameUI {
     }
 
     this.controlFeedback.textContent = message;
+  }
+
+  updateLevelStatus(status) {
+    if (
+      !status ||
+      typeof status.name !== "string" ||
+      typeof status.objective !== "string" ||
+      typeof status.checkpoint !== "string" ||
+      typeof status.message !== "string" ||
+      typeof status.completed !== "boolean"
+    ) {
+      throw new TypeError("The level status snapshot is invalid.");
+    }
+
+    this.levelName.textContent = `LEVEL 01 · ${status.name}`;
+    this.levelObjective.textContent = status.objective;
+    this.levelStatus.textContent = status.message;
+    this.levelStatus.dataset.state = status.completed ? "complete" : "active";
+    this.levelCompleteTitle.textContent = status.name;
+    this.levelCompleteMessage.textContent = status.message;
   }
 
   showScreen(screen, focusFirst = true) {

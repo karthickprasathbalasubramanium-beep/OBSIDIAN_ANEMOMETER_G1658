@@ -10,6 +10,8 @@ class Player {
       moveSpeed: 250,
       jumpSpeed: 510,
       gravity: 1450,
+      width: 34,
+      height: 80,
       ...options,
     };
 
@@ -21,6 +23,8 @@ class Player {
       "moveSpeed",
       "jumpSpeed",
       "gravity",
+      "width",
+      "height",
     ]) {
       if (!Number.isFinite(config[property])) {
         throw new TypeError(`Player "${property}" must be a finite number.`);
@@ -33,7 +37,9 @@ class Player {
       config.x > config.maxX ||
       config.moveSpeed < 0 ||
       config.jumpSpeed <= 0 ||
-      config.gravity <= 0
+      config.gravity <= 0 ||
+      config.width <= 0 ||
+      config.height <= 0
     ) {
       throw new RangeError("Player movement and world bounds are invalid.");
     }
@@ -45,12 +51,22 @@ class Player {
     this.moveSpeed = config.moveSpeed;
     this.jumpSpeed = config.jumpSpeed;
     this.gravity = config.gravity;
+    this.width = config.width;
+    this.height = config.height;
     this.reset();
   }
 
-  reset() {
-    this.x = this.spawnX;
-    this.y = this.groundY;
+  reset(position = { x: this.spawnX, y: this.groundY }) {
+    if (
+      !position ||
+      !Number.isFinite(position.x) ||
+      !Number.isFinite(position.y)
+    ) {
+      throw new TypeError("Player reset position must contain finite coordinates.");
+    }
+
+    this.x = position.x;
+    this.y = position.y;
     this.verticalVelocity = 0;
     this.onGround = true;
     this.facing = 1;
@@ -58,7 +74,7 @@ class Player {
     this.isMoving = false;
   }
 
-  update(deltaTime, movementAxis, jumpPressed) {
+  update(deltaTime, movementAxis, jumpPressed, level = null) {
     if (!Number.isFinite(deltaTime) || deltaTime < 0) {
       throw new RangeError("Player delta time must be a non-negative number.");
     }
@@ -68,6 +84,14 @@ class Player {
     if (typeof jumpPressed !== "boolean") {
       throw new TypeError("Player jump input must be a boolean.");
     }
+    if (
+      level &&
+      (!level.bounds ||
+        typeof level.hasPlatformSupport !== "function" ||
+        typeof level.findLandingSurface !== "function")
+    ) {
+      throw new TypeError("Player requires a compatible level collision system.");
+    }
 
     this.isMoving = movementAxis !== 0;
     if (this.isMoving) {
@@ -75,10 +99,17 @@ class Player {
       this.animationTime += deltaTime;
     }
 
+    const previousY = this.y;
+    const leftBound = level ? level.bounds.left + this.width / 2 : this.minX;
+    const rightBound = level ? level.bounds.right - this.width / 2 : this.maxX;
     this.x = Math.max(
-      this.minX,
-      Math.min(this.maxX, this.x + movementAxis * this.moveSpeed * deltaTime),
+      leftBound,
+      Math.min(rightBound, this.x + movementAxis * this.moveSpeed * deltaTime),
     );
+
+    if (level && this.onGround && !level.hasPlatformSupport(this)) {
+      this.onGround = false;
+    }
 
     if (jumpPressed && this.onGround) {
       this.verticalVelocity = -this.jumpSpeed;
@@ -86,13 +117,26 @@ class Player {
     }
 
     if (!this.onGround) {
-      this.y += this.verticalVelocity * deltaTime;
-      this.verticalVelocity += this.gravity * deltaTime;
-
-      if (this.y >= this.groundY) {
-        this.y = this.groundY;
-        this.verticalVelocity = 0;
-        this.onGround = true;
+      const nextY = this.y + this.verticalVelocity * deltaTime;
+      const nextVelocity = this.verticalVelocity + this.gravity * deltaTime;
+      if (level) {
+        const landingY = level.findLandingSurface(this, previousY, nextY);
+        if (landingY !== null) {
+          this.y = landingY;
+          this.verticalVelocity = 0;
+          this.onGround = true;
+        } else {
+          this.y = nextY;
+          this.verticalVelocity = nextVelocity;
+        }
+      } else {
+        this.y = nextY;
+        this.verticalVelocity = nextVelocity;
+        if (this.y >= this.groundY) {
+          this.y = this.groundY;
+          this.verticalVelocity = 0;
+          this.onGround = true;
+        }
       }
     }
   }

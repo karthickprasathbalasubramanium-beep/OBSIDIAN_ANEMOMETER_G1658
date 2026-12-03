@@ -30,6 +30,7 @@ class Game {
     this.tower = null;
     this.puzzle = null;
     this.player = null;
+    this.levelManager = null;
     this.inputManager = null;
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = null;
@@ -67,6 +68,13 @@ class Game {
       throw new Error("The input manager and player modules must load before the game engine.");
     }
 
+    if (
+      typeof window.LevelManager !== "function" ||
+      typeof window.LEVEL_ONE_CONFIG !== "object"
+    ) {
+      throw new Error("The level manager or level one configuration failed to load.");
+    }
+
     if (typeof window.VolcanicEnvironment !== "function") {
       throw new Error("The volcanic environment module failed to load.");
     }
@@ -83,29 +91,36 @@ class Game {
       throw new Error("The industrial tower module failed to load.");
     }
 
-    if (
-      typeof window.WindPuzzle !== "function" ||
-      !window.WIND_PUZZLE_CONFIGS ||
-      !window.WIND_PUZZLE_CONFIGS.pressureLock
-    ) {
-      throw new Error("The wind puzzle module or its configuration failed to load.");
+    if (typeof window.WindPuzzle !== "function" || !window.WIND_PUZZLE_CONFIGS) {
+      throw new Error("The wind puzzle module or its configurations failed to load.");
     }
 
-    this.puzzle = new window.WindPuzzle(
-      window.WIND_PUZZLE_CONFIGS.pressureLock,
-    );
+    this.levelManager = new window.LevelManager(window.LEVEL_ONE_CONFIG);
+    const puzzleConfig = window.WIND_PUZZLE_CONFIGS[this.levelManager.puzzleId];
+    if (!puzzleConfig) {
+      throw new Error(`The level requires unknown puzzle "${this.levelManager.puzzleId}".`);
+    }
+    this.puzzle = new window.WindPuzzle(puzzleConfig);
 
     this.environment = new window.VolcanicEnvironment();
     this.windSystem = new window.WindSystem();
     this.anemometer = new window.Anemometer({
+      ...this.levelManager.anemometerConfig,
       rotationSpeed: 0,
       targetRotationSpeed: 0,
     });
     this.tower = new window.IndustrialTower({
       sceneWidth: SCENE_WIDTH,
       sceneHeight: SCENE_HEIGHT,
+      ...this.levelManager.towerConfig,
     });
-    this.player = new window.Player();
+    this.player = new window.Player({
+      x: this.levelManager.spawn.x,
+      groundY: this.levelManager.spawn.y,
+      minX: this.levelManager.bounds.left,
+      maxX: this.levelManager.bounds.right,
+    });
+    this.levelManager.reset(this.player);
     this.inputManager = new window.InputManager({
       bindings:
         window.GAME_INPUT_BINDINGS || window.DEFAULT_INPUT_BINDINGS,
@@ -115,14 +130,13 @@ class Game {
 
     this.ui = new window.GameUI({
       onPlay: () => {
-        if (this.puzzle.state === "success" || this.puzzle.state === "failed") {
-          this.puzzle.reset();
-        }
+        this.puzzle.reset();
         this.puzzle.start();
-        this.player.reset();
+        this.levelManager.reset(this.player);
         this.setState("playing");
         this.lastPuzzleUiState = this.puzzle.state;
         this.ui.updatePuzzle(this.puzzle.getSnapshot());
+        this.ui.updateLevelStatus(this.levelManager.getStatus());
       },
       onReturnToMenu: () => this.setState("menu"),
       onResume: () => this.resumeGame(),
@@ -143,6 +157,7 @@ class Game {
       },
     });
     this.ui.updateControlInstructions(this.inputManager.getInstructions());
+    this.ui.updateLevelStatus(this.levelManager.getStatus());
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();
@@ -151,7 +166,12 @@ class Game {
   }
 
   setState(state) {
-    if (state !== "menu" && state !== "playing" && state !== "paused") {
+    if (
+      state !== "menu" &&
+      state !== "playing" &&
+      state !== "paused" &&
+      state !== "completed"
+    ) {
       throw new Error(`Unknown game state: ${state}`);
     }
 
@@ -217,24 +237,29 @@ class Game {
   }
 
   restartGame() {
-    if (this.state !== "playing" && this.state !== "paused") {
+    if (
+      this.state !== "playing" &&
+      this.state !== "paused" &&
+      this.state !== "completed"
+    ) {
       return;
     }
 
     this.puzzle.reset();
     this.puzzle.start();
-    this.player.reset();
+    this.levelManager.reset(this.player);
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = this.puzzle.state;
 
-    if (this.state === "paused") {
+    if (this.state !== "playing") {
       this.setState("playing");
       this.ui.showScreen("playing", false);
       this.canvas.focus();
     }
 
     this.ui.updatePuzzle(this.puzzle.getSnapshot());
-    this.ui.updateControlFeedback("Puzzle and player restarted.");
+    this.ui.updateLevelStatus(this.levelManager.getStatus());
+    this.ui.updateControlFeedback("Level restarted from the western lookout.");
   }
 
   handleResize() {
@@ -278,7 +303,7 @@ class Game {
   }
 
   update(deltaTime) {
-    if (this.state !== "paused") {
+    if (this.state !== "paused" && this.state !== "completed") {
       this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
       this.anemometer.update(deltaTime);
       this.tower.update(deltaTime, this.windSystem, this.anemometer);
@@ -289,8 +314,18 @@ class Game {
         deltaTime,
         this.inputManager.getMovementAxis(),
         this.inputManager.consumePressed("jump"),
+        this.levelManager,
       );
       this.puzzle.update(deltaTime, this.windSystem);
+      const levelEvent = this.levelManager.update(this.player, this.puzzle);
+      if (levelEvent) {
+        this.ui.updateLevelStatus(this.levelManager.getStatus());
+        if (levelEvent.type === "complete") {
+          this.setState("completed");
+          this.ui.showScreen("level-complete");
+        }
+      }
+
       const puzzleStateChanged = this.puzzle.state !== this.lastPuzzleUiState;
       if (this.puzzle.state === "active") {
         this.puzzleUiElapsed += deltaTime;
@@ -384,6 +419,13 @@ class Game {
 
   renderScene() {
     this.environment.render(this.context, this.elapsedSeconds);
+    if (
+      this.state === "playing" ||
+      this.state === "paused" ||
+      this.state === "completed"
+    ) {
+      this.levelManager.render(this.context, this.elapsedSeconds);
+    }
     this.renderParticles();
     this.windSystem.render(
       this.context,
@@ -394,7 +436,11 @@ class Game {
     this.tower.renderStructure(this.context);
     this.anemometer.render(this.context);
     this.tower.renderGauges(this.context);
-    if (this.state === "playing" || this.state === "paused") {
+    if (
+      this.state === "playing" ||
+      this.state === "paused" ||
+      this.state === "completed"
+    ) {
       this.puzzle.render(this.context);
       this.player.render(this.context);
     }
@@ -455,6 +501,8 @@ class Game {
         ? "ACTIVE SESSION"
         : this.state === "paused"
           ? "SESSION PAUSED"
+          : this.state === "completed"
+            ? "LEVEL COMPLETE"
           : "MAIN MENU",
       SCENE_WIDTH - 86,
       96,

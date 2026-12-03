@@ -124,12 +124,28 @@ class GameProgress {
   }
 
   getSnapshot() {
+    const unlockedLevels = ["broken-wind-tower"];
+    if (this.isLevelUnlocked("storm-engine")) {
+      unlockedLevels.push("storm-engine");
+    }
+
     return {
       completedLevels: [...this.data.completedLevels],
+      unlockedLevels,
       storageAvailable: this.storage !== null,
       storageMessage:
         this.storageError || "Local progress storage is available.",
     };
+  }
+
+  isLevelUnlocked(levelId) {
+    if (levelId === "broken-wind-tower") {
+      return true;
+    }
+    return (
+      levelId === "storm-engine" &&
+      this.data.completedLevels.includes("broken-wind-tower")
+    );
   }
 
   save() {

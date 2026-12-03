@@ -208,6 +208,10 @@ body {
     transform 180ms ease;
 }
 
+.menu-button[hidden] {
+  display: none;
+}
+
 .menu-button:hover {
   transform: translateY(-2px);
   border-color: rgb(232 126 78 / 55%);

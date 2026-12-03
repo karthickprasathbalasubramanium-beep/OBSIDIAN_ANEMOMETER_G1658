@@ -7,6 +7,7 @@ class GameUI {
     onResume,
     onRestart,
     onContinue,
+    onContinueLevel,
     onMotionChange,
     onPuzzleSwitch,
     onPuzzleReset,
@@ -27,6 +28,7 @@ class GameUI {
     this.puzzleTime = document.getElementById("puzzle-time");
     this.puzzleStatus = document.getElementById("puzzle-status");
     this.puzzleFeedback = document.getElementById("puzzle-feedback");
+    this.puzzleSwitchesContainer = document.getElementById("puzzle-switches");
     this.controlInstructions = document.getElementById("control-instructions");
     this.controlFeedback = document.getElementById("control-feedback");
     this.levelName = document.getElementById("level-name");
@@ -39,18 +41,19 @@ class GameUI {
     this.victoryDeaths = document.getElementById("victory-deaths");
     this.victoryRetries = document.getElementById("victory-retries");
     this.progressSaveStatus = document.getElementById("progress-save-status");
+    this.continueLevelButton = document.getElementById("continue-level-button");
+    this.victoryContinueButton = document.getElementById("victory-continue-button");
     this.gameOverMessage = document.getElementById("game-over-message");
     this.gameOverDeaths = document.getElementById("game-over-deaths");
     this.gameOverTime = document.getElementById("game-over-time");
     this.gameOverCheckpoint = document.getElementById("game-over-checkpoint");
-    this.puzzleSwitches = Array.from(
-      this.root.querySelectorAll("button[data-switch]"),
-    );
+    this.puzzleSwitches = [];
     this.onPlay = onPlay;
     this.onReturnToMenu = onReturnToMenu;
     this.onResume = onResume;
     this.onRestart = onRestart;
     this.onContinue = onContinue;
+    this.onContinueLevel = onContinueLevel;
     this.onMotionChange = onMotionChange;
     this.onPuzzleSwitch = onPuzzleSwitch;
     this.onPuzzleReset = onPuzzleReset;
@@ -66,6 +69,7 @@ class GameUI {
       !(this.puzzleTime instanceof HTMLElement) ||
       !(this.puzzleStatus instanceof HTMLElement) ||
       !(this.puzzleFeedback instanceof HTMLElement) ||
+      !(this.puzzleSwitchesContainer instanceof HTMLElement) ||
       !(this.controlInstructions instanceof HTMLElement) ||
       !(this.controlFeedback instanceof HTMLElement) ||
       !(this.levelName instanceof HTMLElement) ||
@@ -78,16 +82,18 @@ class GameUI {
       !(this.victoryDeaths instanceof HTMLElement) ||
       !(this.victoryRetries instanceof HTMLElement) ||
       !(this.progressSaveStatus instanceof HTMLElement) ||
+      !(this.continueLevelButton instanceof HTMLButtonElement) ||
+      !(this.victoryContinueButton instanceof HTMLButtonElement) ||
       !(this.gameOverMessage instanceof HTMLElement) ||
       !(this.gameOverDeaths instanceof HTMLElement) ||
       !(this.gameOverTime instanceof HTMLElement) ||
       !(this.gameOverCheckpoint instanceof HTMLElement) ||
-      this.puzzleSwitches.length === 0 ||
       typeof this.onPlay !== "function" ||
       typeof this.onReturnToMenu !== "function" ||
       typeof this.onResume !== "function" ||
       typeof this.onRestart !== "function" ||
       typeof this.onContinue !== "function" ||
+      typeof this.onContinueLevel !== "function" ||
       typeof this.onMotionChange !== "function" ||
       typeof this.onPuzzleSwitch !== "function" ||
       typeof this.onPuzzleReset !== "function"
@@ -147,6 +153,9 @@ class GameUI {
       case "continue":
         this.onContinue();
         break;
+      case "continue-level":
+        this.onContinueLevel();
+        break;
       case "puzzle-switch":
         if (!button.dataset.switch) {
           throw new Error("Puzzle switch is missing its identifier.");
@@ -182,16 +191,40 @@ class GameUI {
     this.puzzleStatus.dataset.state = snapshot.state;
     this.puzzleFeedback.textContent = snapshot.feedback;
 
-    for (const button of this.puzzleSwitches) {
-      const state = snapshot.switches.find(
-        (item) => item.id === button.dataset.switch,
-      );
-      if (!state) {
-        throw new Error(
-          `Puzzle status is missing switch "${button.dataset.switch}".`,
-        );
+    const activeSwitches = new Map(
+      snapshot.switches.map((item) => {
+        if (
+          !item ||
+          typeof item.id !== "string" ||
+          !item.id ||
+          typeof item.label !== "string" ||
+          typeof item.active !== "boolean"
+        ) {
+          throw new TypeError("Puzzle switch status is invalid.");
+        }
+        return [item.id, item];
+      }),
+    );
+    for (const button of Array.from(
+      this.puzzleSwitchesContainer.querySelectorAll("button[data-switch]"),
+    )) {
+      if (!activeSwitches.has(button.dataset.switch)) {
+        button.remove();
       }
+    }
 
+    const existingButtons = new Map(
+      Array.from(
+        this.puzzleSwitchesContainer.querySelectorAll("button[data-switch]"),
+      ).map((button) => [button.dataset.switch, button]),
+    );
+    this.puzzleSwitches = [];
+    for (const state of activeSwitches.values()) {
+      let button = existingButtons.get(state.id);
+      if (!button) {
+        button = this.createPuzzleSwitch(state);
+        this.puzzleSwitchesContainer.append(button);
+      }
       button.setAttribute("aria-pressed", String(state.active));
       button.classList.toggle("is-engaged", state.active);
       button.disabled = snapshot.state !== "active";
@@ -200,7 +233,25 @@ class GameUI {
         throw new Error("Puzzle switch is missing its status indicator.");
       }
       indicator.textContent = state.active ? "ON" : "OFF";
+      this.puzzleSwitches.push(button);
     }
+  }
+
+  createPuzzleSwitch(state) {
+    const button = document.createElement("button");
+    button.className = "puzzle-switch";
+    button.type = "button";
+    button.dataset.action = "puzzle-switch";
+    button.dataset.switch = state.id;
+    button.setAttribute("aria-pressed", String(state.active));
+
+    const label = document.createElement("span");
+    label.textContent = state.label;
+    const indicator = document.createElement("span");
+    indicator.className = "switch-indicator";
+    indicator.textContent = state.active ? "ON" : "OFF";
+    button.append(label, indicator);
+    return button;
   }
 
   handleMotionChange() {
@@ -226,6 +277,8 @@ class GameUI {
   updateLevelStatus(status) {
     if (
       !status ||
+      !Number.isInteger(status.levelNumber) ||
+      status.levelNumber <= 0 ||
       typeof status.name !== "string" ||
       typeof status.objective !== "string" ||
       typeof status.checkpoint !== "string" ||
@@ -235,7 +288,8 @@ class GameUI {
       throw new TypeError("The level status snapshot is invalid.");
     }
 
-    this.levelName.textContent = `LEVEL 01 · ${status.name}`;
+    this.levelName.textContent =
+      `LEVEL ${String(status.levelNumber).padStart(2, "0")} · ${status.name}`;
     this.levelObjective.textContent = status.objective;
     this.levelStatus.textContent = status.message;
     this.levelStatus.dataset.state = status.completed ? "complete" : "active";
@@ -247,6 +301,7 @@ class GameUI {
     if (
       !snapshot ||
       !Array.isArray(snapshot.completedLevels) ||
+      !Array.isArray(snapshot.unlockedLevels) ||
       typeof snapshot.storageAvailable !== "boolean" ||
       typeof snapshot.storageMessage !== "string"
     ) {
@@ -254,6 +309,13 @@ class GameUI {
     }
 
     const completed = snapshot.completedLevels.includes("broken-wind-tower");
+    const stormEngineCompleted =
+      snapshot.completedLevels.includes("storm-engine");
+    this.continueLevelButton.hidden =
+      !snapshot.unlockedLevels.includes("storm-engine");
+    this.continueLevelButton.textContent = stormEngineCompleted
+      ? "Replay: The Storm Engine"
+      : "Continue: The Storm Engine";
     this.menuProgress.textContent = !snapshot.storageAvailable
       ? snapshot.storageMessage
       : completed
@@ -261,7 +323,7 @@ class GameUI {
         : "Progress will be saved locally when you complete the level.";
   }
 
-  updateVictoryStats(stats, progress) {
+  updateVictoryStats(stats, progress, nextLevel = null) {
     if (
       !stats ||
       !Number.isFinite(stats.elapsedSeconds) ||
@@ -269,8 +331,11 @@ class GameUI {
       !Number.isInteger(stats.retries) ||
       !progress ||
       !Array.isArray(progress.completedLevels) ||
+      !Array.isArray(progress.unlockedLevels) ||
       typeof progress.storageAvailable !== "boolean" ||
-      typeof progress.storageMessage !== "string"
+      typeof progress.storageMessage !== "string" ||
+      (nextLevel !== null &&
+        (typeof nextLevel.id !== "string" || typeof nextLevel.name !== "string"))
     ) {
       throw new TypeError("Victory statistics or saved progress are invalid.");
     }
@@ -281,6 +346,10 @@ class GameUI {
     this.progressSaveStatus.textContent = progress.storageAvailable
       ? `Local progress saved · ${progress.completedLevels.length} level${progress.completedLevels.length === 1 ? "" : "s"} complete.`
       : progress.storageMessage;
+    this.victoryContinueButton.hidden = nextLevel === null;
+    if (nextLevel) {
+      this.victoryContinueButton.textContent = `Continue to ${nextLevel.name}`;
+    }
     this.updateProgress(progress);
   }
 

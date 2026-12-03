@@ -1,15 +1,25 @@
 // Validates and renders level platforms and lava hazards, with collision queries.
 
 class LevelObstacles {
-  constructor({ platforms, hazards }) {
-    if (!Array.isArray(platforms) || platforms.length === 0 || !Array.isArray(hazards)) {
+  constructor({ platforms, movingPlatforms = [], hazards }) {
+    if (
+      !Array.isArray(platforms) ||
+      platforms.length === 0 ||
+      !Array.isArray(movingPlatforms) ||
+      !Array.isArray(hazards)
+    ) {
       throw new TypeError("Level obstacles require platforms and hazard arrays.");
     }
 
     this.platforms = platforms.map((item) => this.validateShape(item, "platform"));
+    this.movingPlatforms = movingPlatforms.map((item) =>
+      this.validateMovingPlatform(item),
+    );
+    this.allPlatforms = this.platforms.concat(this.movingPlatforms);
     this.hazards = hazards.map((item) => this.validateShape(item, "hazard"));
-    this.validateUniqueIds(this.platforms, "platform");
+    this.validateUniqueIds(this.allPlatforms, "platform");
     this.validateUniqueIds(this.hazards, "hazard");
+    this.resetMovingPlatforms();
   }
 
   validateShape(item, type) {
@@ -50,14 +60,89 @@ class LevelObstacles {
     }
   }
 
-  hasPlatformSupport(player) {
+  validateMovingPlatform(item) {
+    const platform = this.validateShape(item, "moving platform");
+    const amplitudeX = item.amplitudeX === undefined ? 0 : item.amplitudeX;
+    const amplitudeY = item.amplitudeY === undefined ? 0 : item.amplitudeY;
+    const phase = item.phase === undefined ? 0 : item.phase;
+
+    for (const [property, value] of Object.entries({
+      amplitudeX,
+      amplitudeY,
+      speed: item.speed,
+      phase,
+    })) {
+      if (!Number.isFinite(value)) {
+        throw new TypeError(
+          `Moving platform "${item.id}" needs a finite ${property}.`,
+        );
+      }
+    }
+
+    if (
+      amplitudeX < 0 ||
+      amplitudeY < 0 ||
+      (amplitudeX === 0 && amplitudeY === 0) ||
+      item.speed <= 0
+    ) {
+      throw new RangeError(`Moving platform "${item.id}" needs a valid path and speed.`);
+    }
+
+    return {
+      ...platform,
+      moving: true,
+      originX: platform.x,
+      originY: platform.y,
+      amplitudeX,
+      amplitudeY,
+      speed: item.speed,
+      phase,
+      deltaX: 0,
+      deltaY: 0,
+    };
+  }
+
+  resetMovingPlatforms() {
+    for (const platform of this.movingPlatforms) {
+      platform.x =
+        platform.originX + platform.amplitudeX * Math.sin(platform.phase);
+      platform.y =
+        platform.originY + platform.amplitudeY * Math.sin(platform.phase);
+      platform.deltaX = 0;
+      platform.deltaY = 0;
+    }
+    this.elapsedSeconds = 0;
+  }
+
+  updateMovingPlatforms(deltaTime) {
+    if (!Number.isFinite(deltaTime) || deltaTime < 0) {
+      throw new RangeError("Moving platform delta time must be non-negative.");
+    }
+
+    this.elapsedSeconds += deltaTime;
+    for (const platform of this.movingPlatforms) {
+      const previousX = platform.x;
+      const previousY = platform.y;
+      const phase = this.elapsedSeconds * platform.speed + platform.phase;
+      platform.x = platform.originX + platform.amplitudeX * Math.sin(phase);
+      platform.y = platform.originY + platform.amplitudeY * Math.sin(phase);
+      platform.deltaX = platform.x - previousX;
+      platform.deltaY = platform.y - previousY;
+    }
+  }
+
+  getSupportingPlatform(player) {
     const halfWidth = player.width / 2;
-    return this.platforms.some(
+    return this.allPlatforms.find(
       (platform) =>
         Math.abs(player.y - platform.y) <= 1 &&
         player.x + halfWidth > platform.x &&
         player.x - halfWidth < platform.x + platform.width,
-    );
+    ) || null;
+  }
+
+  hasPlatformSupport(player) {
+    return this.getSupportingPlatform(player) !== null;
   }
 
   findLandingSurface(player, previousY, nextY) {
@@ -67,7 +152,7 @@ class LevelObstacles {
 
     const halfWidth = player.width / 2;
     let landingY = null;
-    for (const platform of this.platforms) {
+    for (const platform of this.allPlatforms) {
       const crossesTop = previousY <= platform.y && nextY >= platform.y;
       const overlapsPlatform =
         player.x + halfWidth > platform.x &&
@@ -102,6 +187,9 @@ class LevelObstacles {
 
     for (const platform of this.platforms) {
       this.renderPlatform(context, platform);
+    }
+    for (const platform of this.movingPlatforms) {
+      this.renderPlatform(context, platform, true);
     }
   }
 
@@ -138,7 +226,7 @@ class LevelObstacles {
     context.restore();
   }
 
-  renderPlatform(context, platform) {
+  renderPlatform(context, platform, moving = false) {
     const { x, y, width, height } = platform;
     const material = context.createLinearGradient(0, y, 0, y + height);
     material.addColorStop(0, "#55505a");
@@ -177,6 +265,17 @@ class LevelObstacles {
       context.beginPath();
       context.arc(boltX, y + height / 2, 2.3, 0, Math.PI * 2);
       context.fill();
+    }
+    if (moving) {
+      context.strokeStyle = "rgba(255, 171, 105, 0.9)";
+      context.lineWidth = 2;
+      for (const markerX of [x + 8, x + width - 8]) {
+        context.beginPath();
+        context.moveTo(markerX - 3, y - 5);
+        context.lineTo(markerX, y - 9);
+        context.lineTo(markerX + 3, y - 5);
+        context.stroke();
+      }
     }
     context.restore();
   }

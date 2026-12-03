@@ -9,12 +9,13 @@ Phase 11 adds configurable keyboard input, player movement and jumping,
 interaction controls, and pause/restart flow. Phase 12 adds the first
 configurable, playable level, including platforms, lava hazards, checkpoints,
 and a tower restoration objective. Phase 13 adds victory and game-over flows,
-completion statistics, and browser-local progress. Level two has not been
-implemented.
+completion statistics, and browser-local progress. Phase 14 adds a distinct
+second level, THE STORM ENGINE, with stronger winds, moving platforms, a
+multi-mechanism puzzle, checkpoints, and unlock-based progression.
 
 ## Project status
 
-- **Current phase:** Phase 13 — Win and lose system (complete)
+- **Current phase:** Phase 14 — Level two (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -86,8 +87,9 @@ preserved by Git.
 13. **Win and lose system** — Detect deaths, hazards, puzzle failures, and
     completion; add outcome screens, statistics, and locally saved progress.
     *(Complete.)*
-14. **Game states and flow** — Add menu, active play, pause, completion, and
-    failure transitions.
+14. **Level two** — Create THE STORM ENGINE with stronger wind, moving
+    platforms, advanced wind puzzles, hazards, checkpoints, and progression.
+    *(Complete.)*
 15. **User interface and feedback** — Present controls, status, and gameplay
     feedback accessibly.
 16. **Audio** — Add and balance sound effects and any selected music.
@@ -123,18 +125,19 @@ wind-puzzle system are active.
   state, success/failure conditions, switch feedback, and procedural rendering.
 - `js/tower.js` — Responsive industrial tower structure and smoothed wind,
   direction, rotor-speed, and pressure gauges.
-- `js/levels.js` — Configurable level loading, boundaries, checkpoints,
-  objectives, death/respawn events, and completion state.
-- `js/progress.js` — Validated level completion records and best statistics
-  stored in browser local storage.
-- `js/obstacles.js` — Reusable platform and lava-hazard rendering and collision
-  queries.
+- `js/levels.js` — Configurable level loading, boundaries, moving-platform
+  updates, checkpoints, objectives, death/respawn events, and completion state.
+- `js/progress.js` — Validated level completion records, unlock progression,
+  and best statistics stored in browser local storage.
+- `js/obstacles.js` — Reusable static and moving platform plus lava-hazard
+  rendering and collision queries.
 - `js/ui.js` — Menu, play, pause, victory, and game-over screens; action
   routing; level status, outcome statistics, saved-progress feedback, control
   instructions, focus handling, and motion settings.
 - `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
   tower placements, platforms, hazards, checkpoints, and exit objective.
-- `levels/level2.js` — Future data and configuration for the second level.
+- `levels/level2.js` — THE STORM ENGINE layout, stronger wind, moving
+  platforms, hazards, checkpoints, and the engine-release objective.
 
 ## Development notes
 

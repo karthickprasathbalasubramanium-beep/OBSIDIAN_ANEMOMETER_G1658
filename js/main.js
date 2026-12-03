@@ -74,9 +74,10 @@ class Game {
 
     if (
       typeof window.LevelManager !== "function" ||
-      typeof window.LEVEL_ONE_CONFIG !== "object"
+      typeof window.LEVEL_ONE_CONFIG !== "object" ||
+      typeof window.LEVEL_TWO_CONFIG !== "object"
     ) {
-      throw new Error("The level manager or level one configuration failed to load.");
+      throw new Error("The level manager or a level configuration failed to load.");
     }
 
     if (typeof window.VolcanicEnvironment !== "function") {
@@ -103,32 +104,13 @@ class Game {
       throw new Error("The game progress module must load before the game engine.");
     }
 
-    this.levelManager = new window.LevelManager(window.LEVEL_ONE_CONFIG);
-    const puzzleConfig = window.WIND_PUZZLE_CONFIGS[this.levelManager.puzzleId];
-    if (!puzzleConfig) {
-      throw new Error(`The level requires unknown puzzle "${this.levelManager.puzzleId}".`);
-    }
-    this.puzzle = new window.WindPuzzle(puzzleConfig);
-
+    this.levelConfigs = [
+      window.LEVEL_ONE_CONFIG,
+      window.LEVEL_TWO_CONFIG,
+    ];
+    this.activeLevelIndex = 0;
+    this.loadLevel(this.levelConfigs[this.activeLevelIndex]);
     this.environment = new window.VolcanicEnvironment();
-    this.windSystem = new window.WindSystem();
-    this.anemometer = new window.Anemometer({
-      ...this.levelManager.anemometerConfig,
-      rotationSpeed: 0,
-      targetRotationSpeed: 0,
-    });
-    this.tower = new window.IndustrialTower({
-      sceneWidth: SCENE_WIDTH,
-      sceneHeight: SCENE_HEIGHT,
-      ...this.levelManager.towerConfig,
-    });
-    this.player = new window.Player({
-      x: this.levelManager.spawn.x,
-      groundY: this.levelManager.spawn.y,
-      minX: this.levelManager.bounds.left,
-      maxX: this.levelManager.bounds.right,
-    });
-    this.levelManager.reset(this.player);
     this.progressManager = new window.GameProgress();
     this.resetRunStats();
     this.inputManager = new window.InputManager({
@@ -139,20 +121,12 @@ class Game {
     });
 
     this.ui = new window.GameUI({
-      onPlay: () => {
-        this.resetRunStats();
-        this.puzzle.reset();
-        this.puzzle.start();
-        this.levelManager.reset(this.player);
-        this.setState("playing");
-        this.lastPuzzleUiState = this.puzzle.state;
-        this.ui.updatePuzzle(this.puzzle.getSnapshot());
-        this.ui.updateLevelStatus(this.levelManager.getStatus());
-      },
+      onPlay: () => this.startLevel(0),
       onReturnToMenu: () => this.setState("menu"),
       onResume: () => this.resumeGame(),
       onRestart: () => this.restartGame(),
       onContinue: () => this.continueGame(),
+      onContinueLevel: () => this.continueToNextLevel(),
       onMotionChange: (enabled) => {
         this.motionEnabled = enabled;
       },
@@ -176,6 +150,84 @@ class Game {
     this.handleResize();
     this.isRunning = true;
     this.animationFrameId = window.requestAnimationFrame(this.frame);
+  }
+
+  loadLevel(config) {
+    this.levelManager = new window.LevelManager(config);
+    const puzzleConfig = window.WIND_PUZZLE_CONFIGS[this.levelManager.puzzleId];
+    if (!puzzleConfig) {
+      throw new Error(`The level requires unknown puzzle "${this.levelManager.puzzleId}".`);
+    }
+
+    this.puzzle = new window.WindPuzzle(puzzleConfig);
+    this.windSystem = new window.WindSystem(this.levelManager.windConfig);
+    this.anemometer = new window.Anemometer({
+      ...this.levelManager.anemometerConfig,
+      rotationSpeed: 0,
+      targetRotationSpeed: 0,
+    });
+    this.tower = new window.IndustrialTower({
+      sceneWidth: SCENE_WIDTH,
+      sceneHeight: SCENE_HEIGHT,
+      ...this.levelManager.towerConfig,
+    });
+    this.player = new window.Player({
+      x: this.levelManager.spawn.x,
+      groundY: this.levelManager.spawn.y,
+      minX: this.levelManager.bounds.left,
+      maxX: this.levelManager.bounds.right,
+    });
+    this.levelManager.reset(this.player);
+    this.puzzleUiElapsed = 0;
+    this.lastPuzzleUiState = this.puzzle.state;
+  }
+
+  startLevel(levelIndex) {
+    if (!Number.isInteger(levelIndex) || !this.levelConfigs[levelIndex]) {
+      throw new RangeError(`Unknown level index "${levelIndex}".`);
+    }
+
+    const config = this.levelConfigs[levelIndex];
+    if (!this.progressManager.isLevelUnlocked(config.id)) {
+      this.ui.updateControlFeedback("Complete the previous level to unlock this expedition.");
+      return;
+    }
+
+    this.activeLevelIndex = levelIndex;
+    this.loadLevel(config);
+    this.resetRunStats();
+    this.puzzle.start();
+    this.lastPuzzleUiState = this.puzzle.state;
+    this.setState("playing");
+    this.ui.showScreen("playing", false);
+    this.ui.updatePuzzle(this.puzzle.getSnapshot());
+    this.ui.updateLevelStatus(this.levelManager.getStatus());
+    this.ui.updateControlFeedback("");
+    this.canvas.focus();
+  }
+
+  getNextUnlockedLevel() {
+    const nextConfig = this.levelConfigs[this.activeLevelIndex + 1];
+    return nextConfig && this.progressManager.isLevelUnlocked(nextConfig.id)
+      ? nextConfig
+      : null;
+  }
+
+  continueToNextLevel() {
+    let nextIndex = this.activeLevelIndex + 1;
+    if (this.state === "menu") {
+      nextIndex = this.levelConfigs.findIndex(
+        (config, index) =>
+          index > 0 && this.progressManager.isLevelUnlocked(config.id),
+      );
+    } else if (this.state !== "completed") {
+      return;
+    }
+
+    if (nextIndex < 0 || !this.levelConfigs[nextIndex]) {
+      return;
+    }
+    this.startLevel(nextIndex);
   }
 
   setState(state) {
@@ -381,6 +433,7 @@ class Game {
 
     if (this.state === "playing") {
       this.runStats.elapsedSeconds += deltaTime;
+      this.levelManager.updateWorld(deltaTime, this.player);
       this.player.update(
         deltaTime,
         this.inputManager.getMovementAxis(),
@@ -412,6 +465,7 @@ class Game {
           this.ui.updateVictoryStats(
             this.runStats,
             this.progressManager.getSnapshot(),
+            this.getNextUnlockedLevel(),
           );
         }
       }

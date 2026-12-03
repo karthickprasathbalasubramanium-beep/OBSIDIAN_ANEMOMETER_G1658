@@ -2,6 +2,7 @@
 
 window.LEVEL_ONE_CONFIG = {
   id: "broken-wind-tower",
+  levelNumber: 1,
   name: "THE BROKEN WIND TOWER",
   objective:
     "Cross the broken ledges, stabilize the pressure lock, then reach the tower beacon.",

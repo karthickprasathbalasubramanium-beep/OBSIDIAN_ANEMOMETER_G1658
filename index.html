@@ -14,6 +14,7 @@
     <script src="js/tower.js" defer></script>
     <script src="js/puzzles.js" defer></script>
     <script src="levels/level1.js" defer></script>
+    <script src="levels/level2.js" defer></script>
     <script src="js/obstacles.js" defer></script>
     <script src="js/levels.js" defer></script>
     <script src="js/player.js" defer></script>
@@ -54,6 +55,14 @@
             <button class="menu-button menu-button-primary" data-action="play">
               <span>Play</span>
               <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+            <button
+              class="menu-button"
+              data-action="continue-level"
+              id="continue-level-button"
+              hidden
+            >
+              Continue: The Storm Engine
             </button>
             <button class="menu-button" data-action="settings">Settings</button>
             <button class="menu-button" data-action="credits">Credits</button>
@@ -169,48 +178,11 @@
             Ready to begin.
           </p>
 
-          <div class="puzzle-switches" aria-label="Mechanical switches">
-            <button
-              class="puzzle-switch"
-              type="button"
-              data-action="puzzle-switch"
-              data-switch="intake"
-              aria-pressed="false"
-            >
-              <span>Wind intake</span>
-              <span class="switch-indicator">OFF</span>
-            </button>
-            <button
-              class="puzzle-switch"
-              type="button"
-              data-action="puzzle-switch"
-              data-switch="north-clutch"
-              aria-pressed="false"
-            >
-              <span>North gear clutch</span>
-              <span class="switch-indicator">OFF</span>
-            </button>
-            <button
-              class="puzzle-switch"
-              type="button"
-              data-action="puzzle-switch"
-              data-switch="south-clutch"
-              aria-pressed="false"
-            >
-              <span>South gear clutch</span>
-              <span class="switch-indicator">OFF</span>
-            </button>
-            <button
-              class="puzzle-switch"
-              type="button"
-              data-action="puzzle-switch"
-              data-switch="vent"
-              aria-pressed="false"
-            >
-              <span>Pressure vent</span>
-              <span class="switch-indicator">OFF</span>
-            </button>
-          </div>
+          <div
+            class="puzzle-switches"
+            id="puzzle-switches"
+            aria-label="Mechanical switches"
+          ></div>
 
           <p class="control-instructions" id="control-instructions"></p>
           <p class="control-feedback" id="control-feedback" aria-live="polite"></p>
@@ -274,6 +246,14 @@
             </div>
           </div>
           <p class="progress-save-status" id="progress-save-status" aria-live="polite"></p>
+          <button
+            class="menu-button menu-button-primary"
+            data-action="continue-level"
+            id="victory-continue-button"
+            hidden
+          >
+            Continue to The Storm Engine
+          </button>
           <button class="menu-button menu-button-primary" data-action="restart-level">
             Replay level
           </button>

@@ -23,6 +23,17 @@ class LevelManager {
       throw new TypeError("Level identity, layout, and objective data are required.");
     }
 
+    const levelNumber = config.levelNumber === undefined ? 1 : config.levelNumber;
+    if (!Number.isInteger(levelNumber) || levelNumber <= 0) {
+      throw new RangeError("Level number must be a positive integer.");
+    }
+    if (
+      config.wind !== undefined &&
+      (!config.wind || typeof config.wind !== "object" || Array.isArray(config.wind))
+    ) {
+      throw new TypeError("Level wind settings must be an object.");
+    }
+
     this.bounds = this.validateBounds(config.bounds);
     this.spawn = this.validatePosition(config.spawn, "level spawn");
     if (
@@ -45,11 +56,13 @@ class LevelManager {
     this.validateUniqueCheckpointIds();
     this.goal = this.validateGoal(config.goal);
     this.id = config.id;
+    this.levelNumber = levelNumber;
     this.name = config.name;
     this.objective = config.objective;
     this.puzzleId = config.puzzleId;
     this.towerConfig = { ...config.tower };
     this.anemometerConfig = { ...config.anemometer };
+    this.windConfig = { ...(config.wind || {}) };
     this.reset();
   }
 
@@ -145,8 +158,29 @@ class LevelManager {
     this.completed = false;
     this.goalMessageShown = false;
     this.message = `Checkpoint: ${this.checkpoints[0].name}`;
+    this.obstacles.resetMovingPlatforms();
     if (player) {
       player.reset(this.checkpoints[0].spawn);
+    }
+  }
+
+  updateWorld(deltaTime, player) {
+    if (
+      !Number.isFinite(deltaTime) ||
+      deltaTime < 0 ||
+      !player ||
+      !Number.isFinite(player.x) ||
+      !Number.isFinite(player.y) ||
+      !Number.isFinite(player.width)
+    ) {
+      throw new TypeError("Moving platform updates require a valid delta time and player.");
+    }
+
+    const supportingPlatform = this.obstacles.getSupportingPlatform(player);
+    this.obstacles.updateMovingPlatforms(deltaTime);
+    if (supportingPlatform && supportingPlatform.moving) {
+      player.x += supportingPlatform.deltaX;
+      player.y += supportingPlatform.deltaY;
     }
   }
 
@@ -252,6 +286,7 @@ class LevelManager {
 
   getStatus() {
     return {
+      levelNumber: this.levelNumber,
       name: this.name,
       objective: this.objective,
       checkpoint: this.checkpoints[this.activeCheckpointIndex].name,

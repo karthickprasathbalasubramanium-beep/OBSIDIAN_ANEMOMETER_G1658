@@ -68,10 +68,26 @@ body {
   justify-content: center;
   overflow: auto;
   padding: clamp(1rem, 4vw, 3rem);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
 }
 
 .menu-view[hidden] {
   display: none;
+}
+
+.menu-view.is-entering {
+  opacity: 0;
+  transform: translateY(10px) scale(0.99);
+}
+
+.menu-view.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.99);
 }
 
 .menu-panel {

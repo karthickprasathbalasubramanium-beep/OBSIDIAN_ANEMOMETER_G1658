@@ -20,10 +20,13 @@ Phase 17 adds original Web Audio music, wind and rotor ambience, player and
 interaction effects, outcome cues, and accessible volume and mute settings.
 No audio files or external packages are required; synthesized placeholders
 keep the game playable if Web Audio is unavailable.
+Phase 18 completes the pause flow with a paused-game settings route, resumable
+state, current-level restart, menu return, keyboard shortcut handling, and
+reduced-motion-aware screen transitions.
 
 ## Project status
 
-- **Current phase:** Phase 17 — Audio system (complete)
+- **Current phase:** Phase 18 — Pause and restart (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -107,10 +110,10 @@ preserved by Git.
 17. **Audio system** — Add original background music, environmental ambience,
     gameplay feedback, browser audio handling, and volume controls.
     *(Complete.)*
-18. **Accessibility and responsiveness** — Check usability across supported
-    viewports, input methods, and accessibility needs.
-19. **Testing and optimization** — Validate gameplay, fix discovered defects,
-    and review performance.
+18. **Pause and restart** — Add pause, resume, current-level restart, settings,
+    menu return, keyboard handling, and smooth screen transitions. *(Complete.)*
+19. **Accessibility, testing, and optimization** — Check supported viewports
+    and input methods, validate gameplay, and review performance.
 20. **Release preparation** — Package the build, update release documentation,
     and prepare the final delivery.
 
@@ -121,8 +124,8 @@ canvas foundation, main-menu state transitions, cached procedural environment
 layers, rendered anemometer, wind simulation, telemetry gauges, reusable
 wind-puzzle system, and procedural audio system are active.
 
-- `js/main.js` — Canvas initialization, responsive rendering, game state,
-  outcome transitions, and animation lifecycle.
+- `js/main.js` — Canvas initialization, responsive rendering, pause and restart
+  state transitions, outcomes, and animation lifecycle.
 - `js/environment.js` — Procedural sky, parallax ridges, cached fog and lava
   glow, animated smoke, ember sprites, and subtle screen effects.
 - `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
@@ -147,7 +150,8 @@ wind-puzzle system, and procedural audio system are active.
   wind barriers, rotating hazards, lava, collision queries, and animations.
 - `js/ui.js` — Menu, play, pause, victory, and game-over screens; action
   routing; level status, outcome statistics, saved-progress feedback, control
-  instructions, focus handling, motion, atmosphere, volume, and mute settings.
+  instructions, focus handling, screen transitions, and motion, atmosphere,
+  volume, and mute settings.
 - `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
   tower placements, platforms, configured hazards, checkpoints, and exit
   objective.

@@ -303,7 +303,11 @@ class Game {
         this.setState("paused");
         this.ui.showScreen("paused");
       } else if (this.state === "paused") {
-        this.resumeGame();
+        if (this.ui.activeScreen === "settings") {
+          this.ui.returnFromSettings();
+        } else {
+          this.resumeGame();
+        }
       }
       return;
     }

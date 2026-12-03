@@ -96,7 +96,13 @@ class InputManager {
 
   handleKeyDown(event) {
     const action = this.actionByCode.get(event.code);
-    if (!action || this.isEditableTarget(event.target)) {
+    const state = this.getGameState();
+    const editablePauseShortcut =
+      state === "paused" && action === "pause";
+    if (
+      !action ||
+      (this.isEditableTarget(event.target) && !editablePauseShortcut)
+    ) {
       return;
     }
 
@@ -112,7 +118,6 @@ class InputManager {
       return;
     }
 
-    const state = this.getGameState();
     const playing = state === "playing";
     const pausedAction = state === "paused" &&
       (action === "pause" || action === "restart");

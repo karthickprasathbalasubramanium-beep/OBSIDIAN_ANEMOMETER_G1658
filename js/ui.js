@@ -37,6 +37,9 @@ class GameUI {
     this.effectsVolumeValue = document.getElementById("effects-volume-value");
     this.audioMutedInput = document.getElementById("audio-muted");
     this.audioStatus = document.getElementById("audio-status");
+    this.settingsReturnButton = document.getElementById(
+      "settings-return-button",
+    );
     this.puzzleTitle = document.getElementById("playing-title");
     this.puzzleObjective = document.getElementById("puzzle-objective");
     this.puzzlePressure = document.getElementById("puzzle-pressure");
@@ -64,6 +67,10 @@ class GameUI {
     this.gameOverTime = document.getElementById("game-over-time");
     this.gameOverCheckpoint = document.getElementById("game-over-checkpoint");
     this.puzzleSwitches = [];
+    this.activeScreen = null;
+    this.activeView = null;
+    this.settingsReturnScreen = "menu";
+    this.screenTransitionTimer = null;
     this.onPlay = onPlay;
     this.onReturnToMenu = onReturnToMenu;
     this.onResume = onResume;
@@ -95,6 +102,7 @@ class GameUI {
       !(this.audioMutedInput instanceof HTMLInputElement) ||
       this.audioMutedInput.type !== "checkbox" ||
       !(this.audioStatus instanceof HTMLElement) ||
+      !(this.settingsReturnButton instanceof HTMLButtonElement) ||
       !(this.puzzleTitle instanceof HTMLElement) ||
       !(this.puzzleObjective instanceof HTMLElement) ||
       !(this.puzzlePressure instanceof HTMLElement) ||
@@ -180,7 +188,15 @@ class GameUI {
         this.canvas.focus();
         break;
       case "settings":
+        this.settingsReturnScreen = this.activeScreen || "menu";
+        this.settingsReturnButton.textContent =
+          this.settingsReturnScreen === "paused"
+            ? "Return to paused game"
+            : "Return to menu";
         this.showScreen("settings");
+        break;
+      case "settings-back":
+        this.returnFromSettings();
         break;
       case "credits":
         this.showScreen("credits");
@@ -501,8 +517,56 @@ class GameUI {
       throw new Error(`Unknown menu screen: ${screen}`);
     }
 
+    const previousView = this.activeView;
+    if (previousView === activeView) {
+      if (focusFirst) {
+        const firstControl = activeView.querySelector("button, input");
+        if (firstControl) {
+          firstControl.focus();
+        }
+      }
+      return;
+    }
+
+    if (this.screenTransitionTimer !== null) {
+      window.clearTimeout(this.screenTransitionTimer);
+      this.screenTransitionTimer = null;
+    }
+
     for (const view of this.views) {
-      view.hidden = view !== activeView;
+      if (view !== previousView && view !== activeView) {
+        view.classList.remove("is-entering", "is-leaving");
+        view.hidden = true;
+      }
+    }
+
+    if (previousView) {
+      previousView.classList.remove("is-entering");
+      previousView.classList.add("is-leaving");
+    }
+
+    activeView.hidden = false;
+    activeView.classList.remove("is-leaving");
+    activeView.classList.add("is-entering");
+    this.activeScreen = screen;
+    this.activeView = activeView;
+    window.requestAnimationFrame(() => {
+      if (this.activeView === activeView) {
+        activeView.classList.remove("is-entering");
+      }
+    });
+
+    if (previousView) {
+      const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : 220;
+      this.screenTransitionTimer = window.setTimeout(() => {
+        previousView.classList.remove("is-leaving");
+        if (this.activeView !== previousView) {
+          previousView.hidden = true;
+        }
+        this.screenTransitionTimer = null;
+      }, duration);
     }
 
     if (focusFirst) {
@@ -511,6 +575,15 @@ class GameUI {
         firstControl.focus();
       }
     }
+  }
+
+  returnFromSettings() {
+    if (this.activeScreen !== "settings") {
+      return false;
+    }
+
+    this.showScreen(this.settingsReturnScreen);
+    return true;
   }
 }
 

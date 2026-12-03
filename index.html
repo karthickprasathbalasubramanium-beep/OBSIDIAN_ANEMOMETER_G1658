@@ -162,7 +162,11 @@
           </label>
           <p class="audio-status" id="audio-status" aria-live="polite"></p>
 
-          <button class="menu-button back-button" data-action="menu">
+          <button
+            class="menu-button back-button"
+            data-action="settings-back"
+            id="settings-return-button"
+          >
             Return to menu
           </button>
         </div>
@@ -277,8 +281,9 @@
             Resume
           </button>
           <button class="menu-button" data-action="restart">Restart level</button>
+          <button class="menu-button" data-action="settings">Settings</button>
           <button class="menu-button back-button" data-action="menu">
-            Return to menu
+            Return to main menu
           </button>
         </div>
       </section>

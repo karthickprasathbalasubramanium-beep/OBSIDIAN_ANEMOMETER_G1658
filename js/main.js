@@ -35,6 +35,7 @@ class Game {
     this.levelManager = null;
     this.inputManager = null;
     this.progressManager = null;
+    this.audio = null;
     this.runStats = null;
     this.deathsThisAttempt = 0;
     this.puzzleUiElapsed = 0;
@@ -105,6 +106,10 @@ class Game {
       throw new Error("The game progress module must load before the game engine.");
     }
 
+    if (typeof window.GameAudio !== "function") {
+      throw new Error("The game audio module must load before the game engine.");
+    }
+
     this.levelConfigs = [
       window.LEVEL_ONE_CONFIG,
       window.LEVEL_TWO_CONFIG,
@@ -122,6 +127,13 @@ class Game {
       getGameState: () => this.state,
       onAction: (action) => this.handleInputAction(action),
     });
+    this.audio = new window.GameAudio({
+      onStatus: (message) => {
+        if (this.ui) {
+          this.ui.updateAudioStatus(message);
+        }
+      },
+    });
 
     this.ui = new window.GameUI({
       onPlay: () => this.startLevel(0),
@@ -137,18 +149,27 @@ class Game {
         this.effectIntensity = intensity;
         this.environment.setIntensity(intensity);
       },
+      onAudioSettingsChange: (settings) => {
+        this.audio.setSettings(settings);
+        this.requestAudioUnlock();
+      },
       onPuzzleSwitch: (switchId) => {
-        this.puzzle.toggleSwitch(switchId);
+        if (this.puzzle.toggleSwitch(switchId)) {
+          this.audio.play("interaction");
+        }
         this.ui.updatePuzzle(this.puzzle.getSnapshot());
       },
       onPuzzleReset: () => {
         this.puzzle.reset();
         this.puzzle.start();
+        this.audio.play("puzzle-activation");
         this.puzzleUiElapsed = 0;
         this.lastPuzzleUiState = this.puzzle.state;
         this.ui.updatePuzzle(this.puzzle.getSnapshot());
       },
     });
+    this.ui.updateAudioSettings(this.audio.getSettings());
+    this.ui.updateAudioStatus(this.audio.getStatus());
     this.ui.updateControlInstructions(this.inputManager.getInstructions());
     this.ui.updateLevelStatus(this.levelManager.getStatus());
     this.ui.updateProgress(this.progressManager.getSnapshot());
@@ -211,6 +232,27 @@ class Game {
     this.ui.updateLevelStatus(this.levelManager.getStatus());
     this.ui.updateControlFeedback("");
     this.canvas.focus();
+    this.requestAudioUnlock(() => {
+      if (this.state === "playing") {
+        this.audio.play("puzzle-activation");
+      }
+    });
+  }
+
+  requestAudioUnlock(onReady = null) {
+    this.audio
+      .unlock()
+      .then((available) => {
+        if (available && typeof onReady === "function") {
+          onReady();
+        }
+      })
+      .catch((error) => {
+        this.ui.updateAudioStatus(
+          "Audio could not start; gameplay remains available.",
+        );
+        console.error("Audio initialization failed.", error);
+      });
   }
 
   getNextUnlockedLevel() {
@@ -282,7 +324,9 @@ class Game {
         130,
       );
       if (target) {
-        this.puzzle.toggleSwitch(target.id);
+        if (this.puzzle.toggleSwitch(target.id)) {
+          this.audio.play("interaction");
+        }
       } else {
         this.puzzle.setFeedback("Move closer to a mechanical switch to interact.");
       }
@@ -330,6 +374,7 @@ class Game {
 
     this.puzzle.reset();
     this.puzzle.start();
+    this.audio.play("puzzle-activation");
     this.levelManager.reset(this.player);
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = this.puzzle.state;
@@ -354,6 +399,7 @@ class Game {
     this.runStats.continues += 1;
     this.puzzle.reset();
     this.puzzle.start();
+    this.audio.play("puzzle-activation");
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = this.puzzle.state;
     this.ui.updateLevelStatus(
@@ -377,6 +423,7 @@ class Game {
   }
 
   showGameOver(message) {
+    this.audio.play("game-over");
     this.setState("game-over");
     this.ui.updateGameOver(
       message,
@@ -441,12 +488,18 @@ class Game {
     if (this.state === "playing") {
       this.runStats.elapsedSeconds += deltaTime;
       this.levelManager.updateWorld(deltaTime, this.player);
+      const movementAxis = this.inputManager.getMovementAxis();
+      const jumpPressed = this.inputManager.consumePressed("jump");
+      const canPlayJump = jumpPressed && this.player.onGround;
       this.player.update(
         deltaTime,
-        this.inputManager.getMovementAxis(),
-        this.inputManager.consumePressed("jump"),
+        movementAxis,
+        jumpPressed,
         this.levelManager,
       );
+      if (canPlayJump && this.player.verticalVelocity < 0) {
+        this.audio.play("jump");
+      }
       this.puzzle.update(deltaTime, this.windSystem);
       const levelEvent = this.levelManager.update(this.player, this.puzzle);
       if (levelEvent) {
@@ -465,6 +518,7 @@ class Game {
           }
         }
         if (levelEvent.type === "complete") {
+          this.audio.play("victory");
           this.setState("completed");
           this.ui.showScreen("level-complete");
           this.progressManager.recordCompletion(
@@ -497,6 +551,15 @@ class Game {
         this.ui.updatePuzzle(this.puzzle.getSnapshot());
       }
     }
+
+    this.audio.update(deltaTime, {
+      state: this.state,
+      movementAxis:
+        this.state === "playing" ? this.inputManager.getMovementAxis() : 0,
+      onGround: this.player.onGround,
+      windSpeed: this.windSystem.windSpeed,
+      rotorSpeed: this.anemometer.rotationSpeed,
+    });
 
     if (!this.motionEnabled) {
       return;

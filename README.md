@@ -16,10 +16,14 @@ Phase 15 adds cached Canvas fog and lava glow, drifting smoke, embers, a subtle
 vignette, and a user-adjustable atmosphere intensity shared by both levels.
 Phase 16 adds configurable falling rocks, timed mechanical and wind barriers,
 rotating hazards, and collision-driven checkpoint respawns to both levels.
+Phase 17 adds original Web Audio music, wind and rotor ambience, player and
+interaction effects, outcome cues, and accessible volume and mute settings.
+No audio files or external packages are required; synthesized placeholders
+keep the game playable if Web Audio is unavailable.
 
 ## Project status
 
-- **Current phase:** Phase 16 — Obstacles and hazards (complete)
+- **Current phase:** Phase 17 — Audio system (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -35,6 +39,7 @@ G1658-OBSIDIAN-ANEMOMETER/
 │   └── sprites/
 ├── js/
 │   ├── anemometer.js
+│   ├── audio.js
 │   ├── environment.js
 │   ├── input.js
 │   ├── levels.js
@@ -99,8 +104,9 @@ preserved by Git.
 16. **Obstacles and hazards** — Add reusable falling rocks, barriers, rotating
     obstacles, pressure hazards, and level-specific collision behavior.
     *(Complete.)*
-17. **Visual polish** — Refine effects, animation, transitions, and visual
-    consistency.
+17. **Audio system** — Add original background music, environmental ambience,
+    gameplay feedback, browser audio handling, and volume controls.
+    *(Complete.)*
 18. **Accessibility and responsiveness** — Check usability across supported
     viewports, input methods, and accessibility needs.
 19. **Testing and optimization** — Validate gameplay, fix discovered defects,
@@ -112,8 +118,8 @@ preserved by Git.
 
 The JavaScript modules remain focused on their planned responsibilities. The
 canvas foundation, main-menu state transitions, cached procedural environment
-layers, rendered anemometer, wind simulation, telemetry gauges, and a reusable
-wind-puzzle system are active.
+layers, rendered anemometer, wind simulation, telemetry gauges, reusable
+wind-puzzle system, and procedural audio system are active.
 
 - `js/main.js` — Canvas initialization, responsive rendering, game state,
   outcome transitions, and animation lifecycle.
@@ -121,6 +127,8 @@ wind-puzzle system are active.
   glow, animated smoke, ember sprites, and subtle screen effects.
 - `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
   acceleration, deceleration, and speed limits.
+- `js/audio.js` — Original synthesized music and game effects, wind and rotor
+  ambience, browser gesture unlocking, and configurable audio buses.
 - `js/player.js` — Procedural player character with bounded horizontal movement,
   jumping, gravity, ground collision, and movement animation.
 - `js/input.js` — Configurable keyboard bindings, keydown/keyup state,
@@ -139,7 +147,7 @@ wind-puzzle system are active.
   wind barriers, rotating hazards, lava, collision queries, and animations.
 - `js/ui.js` — Menu, play, pause, victory, and game-over screens; action
   routing; level status, outcome statistics, saved-progress feedback, control
-  instructions, focus handling, motion settings, and atmospheric intensity.
+  instructions, focus handling, motion, atmosphere, volume, and mute settings.
 - `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
   tower placements, platforms, configured hazards, checkpoints, and exit
   objective.

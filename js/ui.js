@@ -10,6 +10,7 @@ class GameUI {
     onContinueLevel,
     onMotionChange,
     onAtmosphereIntensityChange,
+    onAudioSettingsChange,
     onPuzzleSwitch,
     onPuzzleReset,
   }) {
@@ -28,6 +29,14 @@ class GameUI {
     this.atmosphereIntensityValue = document.getElementById(
       "atmosphere-intensity-value",
     );
+    this.masterVolumeInput = document.getElementById("master-volume");
+    this.masterVolumeValue = document.getElementById("master-volume-value");
+    this.musicVolumeInput = document.getElementById("music-volume");
+    this.musicVolumeValue = document.getElementById("music-volume-value");
+    this.effectsVolumeInput = document.getElementById("effects-volume");
+    this.effectsVolumeValue = document.getElementById("effects-volume-value");
+    this.audioMutedInput = document.getElementById("audio-muted");
+    this.audioStatus = document.getElementById("audio-status");
     this.puzzleTitle = document.getElementById("playing-title");
     this.puzzleObjective = document.getElementById("puzzle-objective");
     this.puzzlePressure = document.getElementById("puzzle-pressure");
@@ -63,6 +72,7 @@ class GameUI {
     this.onContinueLevel = onContinueLevel;
     this.onMotionChange = onMotionChange;
     this.onAtmosphereIntensityChange = onAtmosphereIntensityChange;
+    this.onAudioSettingsChange = onAudioSettingsChange;
     this.onPuzzleSwitch = onPuzzleSwitch;
     this.onPuzzleReset = onPuzzleReset;
 
@@ -73,6 +83,18 @@ class GameUI {
       !(this.atmosphereIntensityInput instanceof HTMLInputElement) ||
       this.atmosphereIntensityInput.type !== "range" ||
       !(this.atmosphereIntensityValue instanceof HTMLOutputElement) ||
+      !(this.masterVolumeInput instanceof HTMLInputElement) ||
+      this.masterVolumeInput.type !== "range" ||
+      !(this.masterVolumeValue instanceof HTMLOutputElement) ||
+      !(this.musicVolumeInput instanceof HTMLInputElement) ||
+      this.musicVolumeInput.type !== "range" ||
+      !(this.musicVolumeValue instanceof HTMLOutputElement) ||
+      !(this.effectsVolumeInput instanceof HTMLInputElement) ||
+      this.effectsVolumeInput.type !== "range" ||
+      !(this.effectsVolumeValue instanceof HTMLOutputElement) ||
+      !(this.audioMutedInput instanceof HTMLInputElement) ||
+      this.audioMutedInput.type !== "checkbox" ||
+      !(this.audioStatus instanceof HTMLElement) ||
       !(this.puzzleTitle instanceof HTMLElement) ||
       !(this.puzzleObjective instanceof HTMLElement) ||
       !(this.puzzlePressure instanceof HTMLElement) ||
@@ -107,6 +129,7 @@ class GameUI {
       typeof this.onContinueLevel !== "function" ||
       typeof this.onMotionChange !== "function" ||
       typeof this.onAtmosphereIntensityChange !== "function" ||
+      typeof this.onAudioSettingsChange !== "function" ||
       typeof this.onPuzzleSwitch !== "function" ||
       typeof this.onPuzzleReset !== "function"
     ) {
@@ -117,11 +140,24 @@ class GameUI {
     this.handleMotionChange = this.handleMotionChange.bind(this);
     this.handleAtmosphereIntensityChange =
       this.handleAtmosphereIntensityChange.bind(this);
+    this.handleAudioSettingsChange =
+      this.handleAudioSettingsChange.bind(this);
     this.root.addEventListener("click", this.handleClick);
     this.motionToggle.addEventListener("change", this.handleMotionChange);
     this.atmosphereIntensityInput.addEventListener(
       "input",
       this.handleAtmosphereIntensityChange,
+    );
+    for (const input of [
+      this.masterVolumeInput,
+      this.musicVolumeInput,
+      this.effectsVolumeInput,
+    ]) {
+      input.addEventListener("input", this.handleAudioSettingsChange);
+    }
+    this.audioMutedInput.addEventListener(
+      "change",
+      this.handleAudioSettingsChange,
     );
     this.showScreen("menu", false);
   }
@@ -284,6 +320,57 @@ class GameUI {
 
     this.atmosphereIntensityValue.value = `${Math.round(intensity * 100)}%`;
     this.onAtmosphereIntensityChange(intensity);
+  }
+
+  handleAudioSettingsChange() {
+    const settings = {
+      masterVolume: this.masterVolumeInput.valueAsNumber,
+      musicVolume: this.musicVolumeInput.valueAsNumber,
+      effectsVolume: this.effectsVolumeInput.valueAsNumber,
+      muted: this.audioMutedInput.checked,
+    };
+    for (const volume of [
+      settings.masterVolume,
+      settings.musicVolume,
+      settings.effectsVolume,
+    ]) {
+      if (!Number.isFinite(volume) || volume < 0 || volume > 1) {
+        throw new RangeError("Audio volume must be between zero and one.");
+      }
+    }
+
+    this.masterVolumeValue.value = `${Math.round(settings.masterVolume * 100)}%`;
+    this.musicVolumeValue.value = `${Math.round(settings.musicVolume * 100)}%`;
+    this.effectsVolumeValue.value = `${Math.round(settings.effectsVolume * 100)}%`;
+    this.onAudioSettingsChange(settings);
+  }
+
+  updateAudioSettings(settings) {
+    if (
+      !settings ||
+      !Number.isFinite(settings.masterVolume) ||
+      !Number.isFinite(settings.musicVolume) ||
+      !Number.isFinite(settings.effectsVolume) ||
+      typeof settings.muted !== "boolean"
+    ) {
+      throw new TypeError("Audio settings snapshot is invalid.");
+    }
+
+    this.masterVolumeInput.value = String(settings.masterVolume);
+    this.musicVolumeInput.value = String(settings.musicVolume);
+    this.effectsVolumeInput.value = String(settings.effectsVolume);
+    this.audioMutedInput.checked = settings.muted;
+    this.masterVolumeValue.value = `${Math.round(settings.masterVolume * 100)}%`;
+    this.musicVolumeValue.value = `${Math.round(settings.musicVolume * 100)}%`;
+    this.effectsVolumeValue.value = `${Math.round(settings.effectsVolume * 100)}%`;
+  }
+
+  updateAudioStatus(message) {
+    if (typeof message !== "string") {
+      throw new TypeError("Audio status must be a string.");
+    }
+
+    this.audioStatus.textContent = message;
   }
 
   updateControlInstructions(instructions) {

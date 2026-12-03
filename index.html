@@ -20,6 +20,7 @@
     <script src="js/player.js" defer></script>
     <script src="js/input.js" defer></script>
     <script src="js/progress.js" defer></script>
+    <script src="js/audio.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
@@ -118,6 +119,48 @@
               >75%</output>
             </span>
           </label>
+
+          <label class="setting-row" for="master-volume">
+            <span>
+              <span class="setting-label">Master volume</span>
+              <span class="setting-description">Overall game audio level</span>
+            </span>
+            <span class="setting-control">
+              <input class="audio-volume" id="master-volume" type="range" min="0" max="1" step="0.05" value="0.75">
+              <output class="setting-value" id="master-volume-value" for="master-volume">75%</output>
+            </span>
+          </label>
+
+          <label class="setting-row" for="music-volume">
+            <span>
+              <span class="setting-label">Music volume</span>
+              <span class="setting-description">Original atmospheric score</span>
+            </span>
+            <span class="setting-control">
+              <input class="audio-volume" id="music-volume" type="range" min="0" max="1" step="0.05" value="0.35">
+              <output class="setting-value" id="music-volume-value" for="music-volume">35%</output>
+            </span>
+          </label>
+
+          <label class="setting-row" for="effects-volume">
+            <span>
+              <span class="setting-label">Effects volume</span>
+              <span class="setting-description">Wind, rotor, movement, and feedback</span>
+            </span>
+            <span class="setting-control">
+              <input class="audio-volume" id="effects-volume" type="range" min="0" max="1" step="0.05" value="0.65">
+              <output class="setting-value" id="effects-volume-value" for="effects-volume">65%</output>
+            </span>
+          </label>
+
+          <label class="setting-row" for="audio-muted">
+            <span>
+              <span class="setting-label">Mute audio</span>
+              <span class="setting-description">Silence all music and effects</span>
+            </span>
+            <input id="audio-muted" type="checkbox">
+          </label>
+          <p class="audio-status" id="audio-status" aria-live="polite"></p>
 
           <button class="menu-button back-button" data-action="menu">
             Return to menu

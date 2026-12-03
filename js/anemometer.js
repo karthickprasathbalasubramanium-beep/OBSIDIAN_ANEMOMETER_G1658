@@ -12,11 +12,18 @@ class Anemometer {
       rotorRadius: 88,
       rotation: 0,
       rotationSpeed: 0.38,
+      targetRotationSpeed: 0.38,
+      acceleration: 1.2,
+      deceleration: 2.4,
+      maxRotationSpeed: 3.2,
       isSpinning: true,
       metalColor: "#252832",
       glowColor: "#f0783f",
       ...options,
     };
+
+    const targetRotationSpeed =
+      options.targetRotationSpeed ?? config.rotationSpeed;
 
     for (const property of [
       "x",
@@ -25,14 +32,31 @@ class Anemometer {
       "rotorRadius",
       "rotation",
       "rotationSpeed",
+      "acceleration",
+      "deceleration",
+      "maxRotationSpeed",
     ]) {
       if (!Number.isFinite(config[property])) {
         throw new TypeError(`Anemometer "${property}" must be a finite number.`);
       }
     }
 
-    if (config.scale <= 0 || config.rotorRadius <= 0) {
-      throw new RangeError("Anemometer scale and rotor radius must be positive.");
+    if (!Number.isFinite(targetRotationSpeed)) {
+      throw new TypeError("Anemometer target rotation speed must be finite.");
+    }
+
+    if (
+      config.scale <= 0 ||
+      config.rotorRadius <= 0 ||
+      config.maxRotationSpeed <= 0
+    ) {
+      throw new RangeError(
+        "Anemometer scale, rotor radius, and maximum speed must be positive.",
+      );
+    }
+
+    if (config.acceleration < 0 || config.deceleration < 0) {
+      throw new RangeError("Anemometer acceleration and deceleration cannot be negative.");
     }
 
     if (typeof config.isSpinning !== "boolean") {
@@ -43,9 +67,13 @@ class Anemometer {
     this.y = config.y;
     this.scale = config.scale;
     this.rotorRadius = config.rotorRadius;
+    this.maxRotationSpeed = config.maxRotationSpeed;
     this.rotation =
       ((config.rotation % ANEMOMETER_TAU) + ANEMOMETER_TAU) % ANEMOMETER_TAU;
-    this.rotationSpeed = config.rotationSpeed;
+    this.rotationSpeed = this.limitSpeed(config.rotationSpeed);
+    this.targetRotationSpeed = this.limitSpeed(targetRotationSpeed);
+    this.acceleration = config.acceleration;
+    this.deceleration = config.deceleration;
     this.isSpinning = config.isSpinning;
     this.metalColor = config.metalColor;
     this.glowColor = config.glowColor;
@@ -57,14 +85,122 @@ class Anemometer {
       throw new RangeError("Anemometer delta time must be a non-negative number.");
     }
 
-    if (!this.isSpinning || this.rotationSpeed === 0) {
+    if (!this.isSpinning || deltaTime === 0) {
       return;
     }
 
+    const rotationDelta = this.advanceRotationSpeed(deltaTime);
     this.rotation =
-      ((this.rotation + this.rotationSpeed * deltaTime) % ANEMOMETER_TAU +
+      ((this.rotation + rotationDelta) % ANEMOMETER_TAU +
         ANEMOMETER_TAU) %
       ANEMOMETER_TAU;
+  }
+
+  setRotationSpeed(speed) {
+    if (!Number.isFinite(speed)) {
+      throw new TypeError("Anemometer target speed must be a finite number.");
+    }
+
+    this.targetRotationSpeed = this.limitSpeed(speed);
+  }
+
+  setRotationDirection(direction) {
+    if (direction !== -1 && direction !== 0 && direction !== 1) {
+      throw new RangeError("Anemometer direction must be -1, 0, or 1.");
+    }
+
+    this.setRotationSpeed(direction * this.maxRotationSpeed);
+  }
+
+  limitSpeed(speed) {
+    return Math.max(
+      -this.maxRotationSpeed,
+      Math.min(this.maxRotationSpeed, speed),
+    );
+  }
+
+  advanceRotationSpeed(deltaTime) {
+    const currentSpeed = this.rotationSpeed;
+    const targetSpeed = this.targetRotationSpeed;
+    const reversing =
+      currentSpeed !== 0 &&
+      targetSpeed !== 0 &&
+      Math.sign(currentSpeed) !== Math.sign(targetSpeed);
+
+    if (reversing) {
+      if (this.deceleration === 0) {
+        return currentSpeed * deltaTime;
+      }
+
+      const brakingTime = Math.abs(currentSpeed) / this.deceleration;
+      const brakingDuration = Math.min(deltaTime, brakingTime);
+      const brakingAcceleration =
+        -Math.sign(currentSpeed) * this.deceleration;
+      const brakingDistance =
+        currentSpeed * brakingDuration +
+        0.5 * brakingAcceleration * brakingDuration * brakingDuration;
+
+      if (deltaTime <= brakingTime) {
+        const remainingSpeed = Math.max(
+          0,
+          Math.abs(currentSpeed) - this.deceleration * brakingDuration,
+        );
+        this.rotationSpeed = Math.sign(currentSpeed) * remainingSpeed;
+        return brakingDistance;
+      }
+
+      const accelerationTime = deltaTime - brakingTime;
+      const accelerationDuration =
+        this.acceleration === 0
+          ? 0
+          : Math.min(
+              accelerationTime,
+              Math.abs(targetSpeed) / this.acceleration,
+            );
+      const accelerationDistance =
+        Math.sign(targetSpeed) *
+        0.5 *
+        this.acceleration *
+        accelerationDuration *
+        accelerationDuration;
+      const cruisingDuration =
+        this.acceleration === 0
+          ? 0
+          : accelerationTime - accelerationDuration;
+      const cruisingDistance = targetSpeed * cruisingDuration;
+      this.rotationSpeed =
+        this.acceleration === 0
+          ? 0
+          : Math.sign(targetSpeed) *
+            Math.min(
+              Math.abs(targetSpeed),
+              this.acceleration * accelerationTime,
+            );
+      return brakingDistance + accelerationDistance + cruisingDistance;
+    }
+
+    const difference = targetSpeed - currentSpeed;
+    if (difference === 0) {
+      return currentSpeed * deltaTime;
+    }
+
+    const increasingSpeed = Math.abs(targetSpeed) > Math.abs(currentSpeed);
+    const rate = increasingSpeed ? this.acceleration : this.deceleration;
+    if (rate === 0) {
+      return currentSpeed * deltaTime;
+    }
+
+    const changingDuration = Math.min(deltaTime, Math.abs(difference) / rate);
+    const signedAcceleration = Math.sign(difference) * rate;
+    const changingDistance =
+      currentSpeed * changingDuration +
+      0.5 * signedAcceleration * changingDuration * changingDuration;
+    const cruisingDistance =
+      targetSpeed * (deltaTime - changingDuration);
+
+    this.rotationSpeed =
+      currentSpeed + signedAcceleration * changingDuration;
+    return changingDistance + cruisingDistance;
   }
 
   render(context) {

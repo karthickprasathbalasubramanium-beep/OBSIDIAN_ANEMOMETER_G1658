@@ -8,7 +8,7 @@ implemented.
 
 ## Project status
 
-- **Current phase:** Phase 06 — Anemometer system
+- **Current phase:** Phase 07 — Rotor rotation
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -57,32 +57,32 @@ preserved by Git.
 5. **Player and camera** — Implement the player entity, movement, animation,
    ground collision, and camera follow.
 6. **Anemometer system** — Build and render the configurable mechanical
-   anemometer. *(Current; complete. Wind physics is not included.)*
-7. **Wind physics** — Connect environmental wind forces to the anemometer and
+   anemometer. *(Complete. Wind physics is not included.)*
+7. **Rotor rotation** — Add delta-time-based rotation with acceleration,
+    deceleration, direction, and speed limits. *(Current; complete.)*
+8. **Wind physics** — Connect environmental wind forces to the anemometer and
    world simulation.
-8. **Input handling** — Add and validate keyboard, pointer, or other selected
+9. **Input handling** — Add and validate keyboard, pointer, or other selected
    control input.
-9. **Obstacle system** — Define obstacle behavior, placement, and interactions.
-10. **Level data format** — Specify how level layouts and parameters are
+10. **Obstacle system** — Define obstacle behavior, placement, and interactions.
+11. **Level data format** — Specify how level layouts and parameters are
     represented.
-11. **Level one** — Create and tune the first playable level.
-12. **Level two** — Create the second level and introduce its intended
+12. **Level one** — Create and tune the first playable level.
+13. **Level two** — Create the second level and introduce its intended
     progression.
-13. **Game states and flow** — Add the menu, active play, pause, completion,
+14. **Game states and flow** — Add the menu, active play, pause, completion,
     and failure transitions.
-14. **User interface and feedback** — Present controls, status, and gameplay
+15. **User interface and feedback** — Present controls, status, and gameplay
     feedback accessibly.
-15. **Audio** — Add and balance sound effects and any selected music.
-16. **Visual polish** — Refine effects, animation, transitions, and visual
+16. **Audio** — Add and balance sound effects and any selected music.
+17. **Visual polish** — Refine effects, animation, transitions, and visual
     consistency.
-17. **Accessibility and responsiveness** — Check usability across supported
+18. **Accessibility and responsiveness** — Check usability across supported
     viewports, input methods, and accessibility needs.
-18. **Testing and balancing** — Validate gameplay, browser behavior, and
+19. **Testing and balancing** — Validate gameplay, browser behavior, and
     difficulty; fix discovered defects.
-19. **Optimization and release preparation** — Review performance, asset
-    loading, and release packaging.
-20. **Final verification and documentation** — Verify the release build and
-    update player-facing and developer documentation.
+20. **Optimization and release** — Review performance, prepare release
+    packaging, verify the release build, and update final documentation.
 
 ## Source file responsibilities
 
@@ -94,8 +94,8 @@ layers, and rendered anemometer are active; wind physics is not included.
   animation lifecycle.
 - `js/environment.js` — Procedural sky, volcanic ridges, foreground rocks,
   parallax layers, and animated lava.
-- `js/anemometer.js` — Configurable four-blade anemometer rendering and rotation
-  state, without wind simulation.
+- `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
+  acceleration, deceleration, and speed limits; no wind simulation.
 - `js/player.js` — Future player entity state and behavior.
 - `js/physics.js` — Future movement, forces, and collision calculations.
 - `js/levels.js` — Future level selection and level lifecycle coordination.

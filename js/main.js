@@ -70,7 +70,10 @@ class Game {
     });
 
     this.environment = new window.VolcanicEnvironment();
-    this.anemometer = new window.Anemometer();
+    this.anemometer = new window.Anemometer({
+      rotationSpeed: 0,
+      targetRotationSpeed: 0.38,
+    });
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();

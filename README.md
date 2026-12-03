@@ -14,10 +14,12 @@ second level, THE STORM ENGINE, with stronger winds, moving platforms, a
 multi-mechanism puzzle, checkpoints, and unlock-based progression.
 Phase 15 adds cached Canvas fog and lava glow, drifting smoke, embers, a subtle
 vignette, and a user-adjustable atmosphere intensity shared by both levels.
+Phase 16 adds configurable falling rocks, timed mechanical and wind barriers,
+rotating hazards, and collision-driven checkpoint respawns to both levels.
 
 ## Project status
 
-- **Current phase:** Phase 15 — Atmospheric effects (complete)
+- **Current phase:** Phase 16 — Obstacles and hazards (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -94,7 +96,9 @@ preserved by Git.
     *(Complete.)*
 15. **Atmospheric effects** — Add layered fog, smoke, embers, lava lighting,
     screen treatment, and configurable intensity. *(Complete.)*
-16. **Audio** — Add and balance sound effects and any selected music.
+16. **Obstacles and hazards** — Add reusable falling rocks, barriers, rotating
+    obstacles, pressure hazards, and level-specific collision behavior.
+    *(Complete.)*
 17. **Visual polish** — Refine effects, animation, transitions, and visual
     consistency.
 18. **Accessibility and responsiveness** — Check usability across supported
@@ -127,19 +131,20 @@ wind-puzzle system are active.
   state, success/failure conditions, switch feedback, and procedural rendering.
 - `js/tower.js` — Responsive industrial tower structure and smoothed wind,
   direction, rotor-speed, and pressure gauges.
-- `js/levels.js` — Configurable level loading, boundaries, moving-platform
-  updates, checkpoints, objectives, death/respawn events, and completion state.
+- `js/levels.js` — Configurable level loading, boundaries, obstacle updates,
+  checkpoints, objectives, death/respawn events, and completion state.
 - `js/progress.js` — Validated level completion records, unlock progression,
   and best statistics stored in browser local storage.
-- `js/obstacles.js` — Reusable static and moving platform plus lava-hazard
-  rendering and collision queries.
+- `js/obstacles.js` — Reusable platforms, falling rocks, timed mechanical and
+  wind barriers, rotating hazards, lava, collision queries, and animations.
 - `js/ui.js` — Menu, play, pause, victory, and game-over screens; action
   routing; level status, outcome statistics, saved-progress feedback, control
   instructions, focus handling, motion settings, and atmospheric intensity.
 - `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
-  tower placements, platforms, hazards, checkpoints, and exit objective.
+  tower placements, platforms, configured hazards, checkpoints, and exit
+  objective.
 - `levels/level2.js` — THE STORM ENGINE layout, stronger wind, moving
-  platforms, hazards, checkpoints, and the engine-release objective.
+  platforms, configured hazards, checkpoints, and the engine-release objective.
 
 ## Development notes
 

@@ -458,7 +458,9 @@ class Game {
             this.showGameOver(
               levelEvent.cause === "lava"
                 ? "The lava claimed the expedition after three deaths."
-                : "The expedition crossed the level boundary too many times.",
+                : levelEvent.cause === "fall"
+                  ? "The expedition crossed the level boundary too many times."
+                  : `${levelEvent.hazardLabel} ended the expedition after three deaths.`,
             );
           }
         }

@@ -158,7 +158,7 @@ class LevelManager {
     this.completed = false;
     this.goalMessageShown = false;
     this.message = `Checkpoint: ${this.checkpoints[0].name}`;
-    this.obstacles.resetMovingPlatforms();
+    this.obstacles.reset();
     if (player) {
       player.reset(this.checkpoints[0].spawn);
     }
@@ -173,11 +173,11 @@ class LevelManager {
       !Number.isFinite(player.y) ||
       !Number.isFinite(player.width)
     ) {
-      throw new TypeError("Moving platform updates require a valid delta time and player.");
+      throw new TypeError("World obstacle updates require a valid delta time and player.");
     }
 
     const supportingPlatform = this.obstacles.getSupportingPlatform(player);
-    this.obstacles.updateMovingPlatforms(deltaTime);
+    this.obstacles.update(deltaTime);
     if (supportingPlatform && supportingPlatform.moving) {
       player.x += supportingPlatform.deltaX;
       player.y += supportingPlatform.deltaY;
@@ -226,14 +226,19 @@ class LevelManager {
       const checkpoint = this.checkpoints[this.activeCheckpointIndex];
       player.reset(checkpoint.spawn);
       this.goalMessageShown = false;
-      this.message = hazard
-        ? `${hazard.label} reached. Returned to ${checkpoint.name}.`
-        : `Boundary reached. Returned to ${checkpoint.name}.`;
+      if (!hazard) {
+        this.message = `Boundary reached. Returned to ${checkpoint.name}.`;
+      } else if (hazard.type === "lava") {
+        this.message = `${hazard.label} reached. Returned to ${checkpoint.name}.`;
+      } else {
+        this.message = `${hazard.label} struck. Returned to ${checkpoint.name}.`;
+      }
       return {
         type: "respawn",
         message: this.message,
-        cause: hazard ? "lava" : "fall",
+        cause: hazard ? hazard.type : "fall",
         hazardId: hazard ? hazard.id : null,
+        hazardLabel: hazard ? hazard.label : null,
       };
     }
 

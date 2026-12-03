@@ -3,12 +3,12 @@
 An HTML5 game project built with HTML5, CSS3, vanilla JavaScript, and the
 Canvas API. The project includes a responsive canvas foundation, a main menu,
 a procedurally rendered volcanic environment, and a configurable mechanical
-anemometer display. Wind physics and gameplay mechanics have not been
-implemented.
+anemometer with a deterministic wind simulation. Broader gameplay mechanics
+have not been implemented.
 
 ## Project status
 
-- **Current phase:** Phase 07 — Rotor rotation
+- **Current phase:** Phase 08 — Wind physics
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -57,11 +57,12 @@ preserved by Git.
 5. **Player and camera** — Implement the player entity, movement, animation,
    ground collision, and camera follow.
 6. **Anemometer system** — Build and render the configurable mechanical
-   anemometer. *(Complete. Wind physics is not included.)*
+   anemometer. *(Complete.)*
 7. **Rotor rotation** — Add delta-time-based rotation with acceleration,
-    deceleration, direction, and speed limits. *(Current; complete.)*
+    deceleration, direction, and speed limits. *(Complete.)*
 8. **Wind physics** — Connect environmental wind forces to the anemometer and
-   world simulation.
+   world simulation, with gusts, resistance, direction indicators, and visual
+   wind particles. *(Current; complete.)*
 9. **Input handling** — Add and validate keyboard, pointer, or other selected
    control input.
 10. **Obstacle system** — Define obstacle behavior, placement, and interactions.
@@ -88,16 +89,17 @@ preserved by Git.
 
 The JavaScript modules remain focused on their planned responsibilities. The
 canvas foundation, main-menu state transitions, cached procedural environment
-layers, and rendered anemometer are active; wind physics is not included.
+layers, rendered anemometer, and wind simulation are active.
 
 - `js/main.js` — Canvas initialization, responsive rendering, game state, and
   animation lifecycle.
 - `js/environment.js` — Procedural sky, volcanic ridges, foreground rocks,
   parallax layers, and animated lava.
 - `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
-  acceleration, deceleration, and speed limits; no wind simulation.
+  acceleration, deceleration, and speed limits.
 - `js/player.js` — Future player entity state and behavior.
-- `js/physics.js` — Future movement, forces, and collision calculations.
+- `js/physics.js` — Configurable deterministic wind speed, direction, force,
+  rotor coupling, and Canvas wind visuals.
 - `js/levels.js` — Future level selection and level lifecycle coordination.
 - `js/obstacles.js` — Future obstacle definitions and interactions.
 - `js/ui.js` — Main-menu screens, action routing, focus handling, and motion

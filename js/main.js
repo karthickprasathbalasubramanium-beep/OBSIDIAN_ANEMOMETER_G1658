@@ -25,6 +25,7 @@ class Game {
     this.state = "menu";
     this.motionEnabled = true;
     this.environment = null;
+    this.windSystem = null;
     this.anemometer = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
       x: Math.random(),
@@ -61,6 +62,10 @@ class Game {
       throw new Error("The anemometer module failed to load.");
     }
 
+    if (typeof window.WindSystem !== "function") {
+      throw new Error("The wind physics module failed to load.");
+    }
+
     this.ui = new window.GameUI({
       onPlay: () => this.setState("playing"),
       onReturnToMenu: () => this.setState("menu"),
@@ -70,9 +75,10 @@ class Game {
     });
 
     this.environment = new window.VolcanicEnvironment();
+    this.windSystem = new window.WindSystem();
     this.anemometer = new window.Anemometer({
       rotationSpeed: 0,
-      targetRotationSpeed: 0.38,
+      targetRotationSpeed: 0,
     });
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
@@ -131,6 +137,7 @@ class Game {
   }
 
   update(deltaTime) {
+    this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
     this.anemometer.update(deltaTime);
 
     if (!this.motionEnabled) {
@@ -212,6 +219,12 @@ class Game {
   renderScene() {
     this.environment.render(this.context, this.elapsedSeconds);
     this.renderParticles();
+    this.windSystem.render(
+      this.context,
+      SCENE_WIDTH,
+      SCENE_HEIGHT,
+      this.motionEnabled,
+    );
     this.anemometer.render(this.context);
     this.renderFrameDetails();
   }

@@ -12,10 +12,12 @@ and a tower restoration objective. Phase 13 adds victory and game-over flows,
 completion statistics, and browser-local progress. Phase 14 adds a distinct
 second level, THE STORM ENGINE, with stronger winds, moving platforms, a
 multi-mechanism puzzle, checkpoints, and unlock-based progression.
+Phase 15 adds cached Canvas fog and lava glow, drifting smoke, embers, a subtle
+vignette, and a user-adjustable atmosphere intensity shared by both levels.
 
 ## Project status
 
-- **Current phase:** Phase 14 — Level two (complete)
+- **Current phase:** Phase 15 — Atmospheric effects (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -90,8 +92,8 @@ preserved by Git.
 14. **Level two** — Create THE STORM ENGINE with stronger wind, moving
     platforms, advanced wind puzzles, hazards, checkpoints, and progression.
     *(Complete.)*
-15. **User interface and feedback** — Present controls, status, and gameplay
-    feedback accessibly.
+15. **Atmospheric effects** — Add layered fog, smoke, embers, lava lighting,
+    screen treatment, and configurable intensity. *(Complete.)*
 16. **Audio** — Add and balance sound effects and any selected music.
 17. **Visual polish** — Refine effects, animation, transitions, and visual
     consistency.
@@ -111,8 +113,8 @@ wind-puzzle system are active.
 
 - `js/main.js` — Canvas initialization, responsive rendering, game state,
   outcome transitions, and animation lifecycle.
-- `js/environment.js` — Procedural sky, volcanic ridges, foreground rocks,
-  parallax layers, and animated lava.
+- `js/environment.js` — Procedural sky, parallax ridges, cached fog and lava
+  glow, animated smoke, ember sprites, and subtle screen effects.
 - `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
   acceleration, deceleration, and speed limits.
 - `js/player.js` — Procedural player character with bounded horizontal movement,
@@ -133,7 +135,7 @@ wind-puzzle system are active.
   rendering and collision queries.
 - `js/ui.js` — Menu, play, pause, victory, and game-over screens; action
   routing; level status, outcome statistics, saved-progress feedback, control
-  instructions, focus handling, and motion settings.
+  instructions, focus handling, motion settings, and atmospheric intensity.
 - `levels/level1.js` — The Broken Wind Tower layout, player spawn, puzzle and
   tower placements, platforms, hazards, checkpoints, and exit objective.
 - `levels/level2.js` — THE STORM ENGINE layout, stronger wind, moving

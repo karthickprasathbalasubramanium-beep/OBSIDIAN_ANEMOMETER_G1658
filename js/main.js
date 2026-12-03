@@ -25,6 +25,7 @@ class Game {
     this.elapsedSeconds = 0;
     this.state = "menu";
     this.motionEnabled = true;
+    this.effectIntensity = 0.75;
     this.environment = null;
     this.windSystem = null;
     this.anemometer = null;
@@ -110,7 +111,9 @@ class Game {
     ];
     this.activeLevelIndex = 0;
     this.loadLevel(this.levelConfigs[this.activeLevelIndex]);
-    this.environment = new window.VolcanicEnvironment();
+    this.environment = new window.VolcanicEnvironment({
+      intensity: this.effectIntensity,
+    });
     this.progressManager = new window.GameProgress();
     this.resetRunStats();
     this.inputManager = new window.InputManager({
@@ -129,6 +132,10 @@ class Game {
       onContinueLevel: () => this.continueToNextLevel(),
       onMotionChange: (enabled) => {
         this.motionEnabled = enabled;
+      },
+      onAtmosphereIntensityChange: (intensity) => {
+        this.effectIntensity = intensity;
+        this.environment.setIntensity(intensity);
       },
       onPuzzleSwitch: (switchId) => {
         this.puzzle.toggleSwitch(switchId);
@@ -532,11 +539,15 @@ class Game {
   renderAmbientBackground() {
     const context = this.context;
     const pulse = 0.5 + Math.sin(this.elapsedSeconds * 0.7) * 0.5;
-    const glowAlpha = 0.055 + pulse * 0.025;
+    const glowAlpha = (0.055 + pulse * 0.025) * this.effectIntensity;
     const glowRadius = Math.max(this.width, this.height) * 0.58;
 
     context.fillStyle = "#09090b";
     context.fillRect(0, 0, this.width, this.height);
+
+    if (this.effectIntensity === 0) {
+      return;
+    }
 
     const leftGlow = context.createRadialGradient(
       this.width * 0.08,
@@ -595,33 +606,15 @@ class Game {
       this.player.render(this.context);
     }
     this.renderFrameDetails();
+    this.environment.renderScreenEffects(this.context);
   }
 
   renderParticles() {
-    const context = this.context;
-
-    context.save();
-    context.shadowColor = "rgba(242, 111, 58, 0.65)";
-    context.shadowBlur = 7;
-
-    for (const particle of this.particles) {
-      const flicker =
-        0.65 + Math.sin(this.elapsedSeconds * 1.8 + particle.phase) * 0.35;
-
-      context.globalAlpha = particle.opacity * flicker;
-      context.fillStyle = "#ff9b67";
-      context.beginPath();
-      context.arc(
-        particle.x * SCENE_WIDTH,
-        particle.y * SCENE_HEIGHT,
-        particle.radius,
-        0,
-        Math.PI * 2,
-      );
-      context.fill();
-    }
-
-    context.restore();
+    this.environment.renderEmbers(
+      this.context,
+      this.particles,
+      this.elapsedSeconds,
+    );
   }
 
   renderFrameDetails() {

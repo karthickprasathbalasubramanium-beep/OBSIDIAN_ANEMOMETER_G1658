@@ -97,6 +97,28 @@
             <input id="ambient-motion" type="checkbox" checked>
           </label>
 
+          <label class="setting-row" for="atmosphere-intensity">
+            <span>
+              <span class="setting-label">Atmospheric intensity</span>
+              <span class="setting-description">Fog, smoke, and lava lighting</span>
+            </span>
+            <span class="setting-control">
+              <input
+                id="atmosphere-intensity"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.75"
+              >
+              <output
+                class="setting-value"
+                id="atmosphere-intensity-value"
+                for="atmosphere-intensity"
+              >75%</output>
+            </span>
+          </label>
+
           <button class="menu-button back-button" data-action="menu">
             Return to menu
           </button>

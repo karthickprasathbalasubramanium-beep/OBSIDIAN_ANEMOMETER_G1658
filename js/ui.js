@@ -9,6 +9,7 @@ class GameUI {
     onContinue,
     onContinueLevel,
     onMotionChange,
+    onAtmosphereIntensityChange,
     onPuzzleSwitch,
     onPuzzleReset,
   }) {
@@ -21,6 +22,12 @@ class GameUI {
 
     this.views = Array.from(this.root.querySelectorAll("[data-screen]"));
     this.motionToggle = document.getElementById("ambient-motion");
+    this.atmosphereIntensityInput = document.getElementById(
+      "atmosphere-intensity",
+    );
+    this.atmosphereIntensityValue = document.getElementById(
+      "atmosphere-intensity-value",
+    );
     this.puzzleTitle = document.getElementById("playing-title");
     this.puzzleObjective = document.getElementById("puzzle-objective");
     this.puzzlePressure = document.getElementById("puzzle-pressure");
@@ -55,6 +62,7 @@ class GameUI {
     this.onContinue = onContinue;
     this.onContinueLevel = onContinueLevel;
     this.onMotionChange = onMotionChange;
+    this.onAtmosphereIntensityChange = onAtmosphereIntensityChange;
     this.onPuzzleSwitch = onPuzzleSwitch;
     this.onPuzzleReset = onPuzzleReset;
 
@@ -62,6 +70,9 @@ class GameUI {
       this.views.length === 0 ||
       !(this.canvas instanceof HTMLCanvasElement) ||
       !(this.motionToggle instanceof HTMLInputElement) ||
+      !(this.atmosphereIntensityInput instanceof HTMLInputElement) ||
+      this.atmosphereIntensityInput.type !== "range" ||
+      !(this.atmosphereIntensityValue instanceof HTMLOutputElement) ||
       !(this.puzzleTitle instanceof HTMLElement) ||
       !(this.puzzleObjective instanceof HTMLElement) ||
       !(this.puzzlePressure instanceof HTMLElement) ||
@@ -95,6 +106,7 @@ class GameUI {
       typeof this.onContinue !== "function" ||
       typeof this.onContinueLevel !== "function" ||
       typeof this.onMotionChange !== "function" ||
+      typeof this.onAtmosphereIntensityChange !== "function" ||
       typeof this.onPuzzleSwitch !== "function" ||
       typeof this.onPuzzleReset !== "function"
     ) {
@@ -103,8 +115,14 @@ class GameUI {
 
     this.handleClick = this.handleClick.bind(this);
     this.handleMotionChange = this.handleMotionChange.bind(this);
+    this.handleAtmosphereIntensityChange =
+      this.handleAtmosphereIntensityChange.bind(this);
     this.root.addEventListener("click", this.handleClick);
     this.motionToggle.addEventListener("change", this.handleMotionChange);
+    this.atmosphereIntensityInput.addEventListener(
+      "input",
+      this.handleAtmosphereIntensityChange,
+    );
     this.showScreen("menu", false);
   }
 
@@ -256,6 +274,16 @@ class GameUI {
 
   handleMotionChange() {
     this.onMotionChange(this.motionToggle.checked);
+  }
+
+  handleAtmosphereIntensityChange() {
+    const intensity = this.atmosphereIntensityInput.valueAsNumber;
+    if (!Number.isFinite(intensity) || intensity < 0 || intensity > 1) {
+      throw new RangeError("Atmospheric effect intensity must be between zero and one.");
+    }
+
+    this.atmosphereIntensityValue.value = `${Math.round(intensity * 100)}%`;
+    this.onAtmosphereIntensityChange(intensity);
   }
 
   updateControlInstructions(instructions) {

@@ -12,10 +12,14 @@ function createRandom(seed) {
   };
 }
 
-function createCanvasLayer(draw) {
+function createCanvasLayer(
+  draw,
+  width = ENVIRONMENT_WIDTH,
+  height = ENVIRONMENT_HEIGHT,
+) {
   const canvas = document.createElement("canvas");
-  canvas.width = ENVIRONMENT_WIDTH;
-  canvas.height = ENVIRONMENT_HEIGHT;
+  canvas.width = width;
+  canvas.height = height;
 
   const context = canvas.getContext("2d");
   if (!context) {
@@ -27,7 +31,9 @@ function createCanvasLayer(draw) {
 }
 
 class VolcanicEnvironment {
-  constructor() {
+  constructor(options = {}) {
+    const intensity = options.intensity === undefined ? 0.75 : options.intensity;
+    this.setIntensity(intensity);
     this.sky = createCanvasLayer((context) => this.drawSky(context));
     this.horizonGlow = createCanvasLayer((context) =>
       this.drawHorizonGlow(context),
@@ -80,6 +86,116 @@ class VolcanicEnvironment {
     ];
 
     this.lavaPaths = this.createLavaPaths();
+    this.lavaGlow = createCanvasLayer(
+      (context) => {
+        context.scale(0.5, 0.5);
+        this.drawLavaBase(context);
+      },
+      ENVIRONMENT_WIDTH / 2,
+      ENVIRONMENT_HEIGHT / 2,
+    );
+    this.farFog = this.createFogLayer(263, 475, 625, 7);
+    this.nearFog = this.createFogLayer(719, 620, 790, 9);
+    this.smokeSprite = this.createSmokeSprite();
+    this.emberSprite = this.createEmberSprite();
+    this.vignette = createCanvasLayer(
+      (context) => this.drawVignette(context),
+      ENVIRONMENT_WIDTH / 2,
+      ENVIRONMENT_HEIGHT / 2,
+    );
+    this.smokeVents = [
+      { x: 690, y: 765, phase: 0.14 },
+      { x: 850, y: 710, phase: 0.48 },
+      { x: 1080, y: 790, phase: 0.79 },
+    ];
+  }
+
+  setIntensity(intensity) {
+    if (!Number.isFinite(intensity) || intensity < 0 || intensity > 1) {
+      throw new RangeError(
+        "Atmospheric effect intensity must be between zero and one.",
+      );
+    }
+
+    this.effectIntensity = intensity;
+  }
+
+  createFogLayer(seed, minimumY, maximumY, count) {
+    return createCanvasLayer(
+      (context) => {
+        context.scale(0.5, 0.5);
+        const random = createRandom(seed);
+
+        for (let index = 0; index < count; index += 1) {
+          const x = random() * ENVIRONMENT_WIDTH;
+          const y = minimumY + random() * (maximumY - minimumY);
+          const radius = 150 + random() * 210;
+
+          context.save();
+          context.translate(x, y);
+          context.scale(1, 0.28 + random() * 0.2);
+          const fog = context.createRadialGradient(0, 0, 0, 0, 0, radius);
+          fog.addColorStop(0, "rgba(181, 184, 194, 0.14)");
+          fog.addColorStop(0.42, "rgba(164, 169, 180, 0.08)");
+          fog.addColorStop(1, "rgba(140, 148, 160, 0)");
+          context.fillStyle = fog;
+          context.beginPath();
+          context.arc(0, 0, radius, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+        }
+      },
+      ENVIRONMENT_WIDTH / 2,
+      ENVIRONMENT_HEIGHT / 2,
+    );
+  }
+
+  createSmokeSprite() {
+    return createCanvasLayer(
+      (context) => {
+        const smoke = context.createRadialGradient(48, 48, 2, 48, 48, 46);
+        smoke.addColorStop(0, "rgba(172, 172, 180, 0.19)");
+        smoke.addColorStop(0.42, "rgba(144, 146, 156, 0.12)");
+        smoke.addColorStop(1, "rgba(117, 121, 132, 0)");
+        context.fillStyle = smoke;
+        context.fillRect(0, 0, 96, 96);
+      },
+      96,
+      96,
+    );
+  }
+
+  createEmberSprite() {
+    return createCanvasLayer(
+      (context) => {
+        const ember = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+        ember.addColorStop(0, "rgba(255, 242, 178, 0.95)");
+        ember.addColorStop(0.18, "rgba(255, 165, 75, 0.86)");
+        ember.addColorStop(0.5, "rgba(243, 76, 35, 0.38)");
+        ember.addColorStop(1, "rgba(243, 76, 35, 0)");
+        context.fillStyle = ember;
+        context.fillRect(0, 0, 32, 32);
+      },
+      32,
+      32,
+    );
+  }
+
+  drawVignette(context) {
+    context.scale(0.5, 0.5);
+    const vignette = context.createRadialGradient(
+      ENVIRONMENT_WIDTH / 2,
+      ENVIRONMENT_HEIGHT / 2,
+      260,
+      ENVIRONMENT_WIDTH / 2,
+      ENVIRONMENT_HEIGHT / 2,
+      980,
+    );
+    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vignette.addColorStop(0.65, "rgba(0, 0, 0, 0.08)");
+    vignette.addColorStop(1, "rgba(0, 0, 0, 0.46)");
+    context.fillStyle = vignette;
+    context.fillRect(0, 0, ENVIRONMENT_WIDTH, ENVIRONMENT_HEIGHT);
   }
 
   drawSky(context) {
@@ -249,14 +365,10 @@ class VolcanicEnvironment {
     context.drawImage(layer.canvas, ENVIRONMENT_WIDTH - offset, 0);
   }
 
-  drawLava(context, elapsedSeconds) {
-    const pulse = 0.8 + Math.sin(elapsedSeconds * 1.35) * 0.12;
-
+  drawLavaBase(context) {
     context.save();
     context.lineCap = "round";
     context.lineJoin = "round";
-
-    context.globalAlpha = 0.68 + pulse * 0.12;
     context.shadowColor = "#ff481c";
     context.shadowBlur = 35;
     context.strokeStyle = "#ee4c23";
@@ -264,23 +376,40 @@ class VolcanicEnvironment {
     for (const path of this.lavaPaths) {
       context.stroke(path);
     }
-
     context.shadowBlur = 0;
-    context.globalAlpha = 0.9;
     context.strokeStyle = "#b83c24";
     context.lineWidth = 20;
     for (const path of this.lavaPaths) {
       context.stroke(path);
     }
-
-    context.globalAlpha = 0.82;
     context.strokeStyle = "#f36a30";
     context.lineWidth = 11;
     for (const path of this.lavaPaths) {
       context.stroke(path);
     }
+    context.restore();
+  }
 
-    context.globalAlpha = 0.85;
+  drawLava(context, elapsedSeconds) {
+    if (this.effectIntensity === 0) {
+      return;
+    }
+
+    const pulse = 0.76 + Math.sin(elapsedSeconds * 1.35) * 0.12;
+    context.save();
+    context.globalCompositeOperation = "screen";
+    context.globalAlpha = this.effectIntensity * pulse;
+    context.drawImage(
+      this.lavaGlow,
+      0,
+      0,
+      ENVIRONMENT_WIDTH,
+      ENVIRONMENT_HEIGHT,
+    );
+    context.globalCompositeOperation = "source-over";
+    context.globalAlpha = this.effectIntensity * 0.78;
+    context.lineCap = "round";
+    context.lineJoin = "round";
     context.strokeStyle = "#ffc17a";
     context.lineWidth = 2;
     context.setLineDash([14, 30]);
@@ -288,7 +417,93 @@ class VolcanicEnvironment {
     for (const path of this.lavaPaths) {
       context.stroke(path);
     }
+    context.restore();
+  }
 
+  drawFog(context, layer, elapsedSeconds, speed, phase, opacity) {
+    if (this.effectIntensity === 0) {
+      return;
+    }
+
+    context.save();
+    context.globalCompositeOperation = "screen";
+    context.globalAlpha = this.effectIntensity * opacity;
+    const drift = Math.sin(elapsedSeconds * speed + phase) * 24;
+    context.drawImage(
+      layer,
+      drift,
+      0,
+      ENVIRONMENT_WIDTH,
+      ENVIRONMENT_HEIGHT,
+    );
+    context.restore();
+  }
+
+  drawSmoke(context, elapsedSeconds) {
+    if (this.effectIntensity === 0) {
+      return;
+    }
+
+    context.save();
+    context.globalCompositeOperation = "screen";
+    for (const vent of this.smokeVents) {
+      for (let puff = 0; puff < 4; puff += 1) {
+        const cycle =
+          (elapsedSeconds * 0.06 + vent.phase + puff * 0.24) % 1;
+        const fade = Math.sin(cycle * Math.PI);
+        const size = 38 + cycle * 66;
+        const x =
+          vent.x +
+          Math.sin(elapsedSeconds * 0.18 + vent.phase + puff) * 24 -
+          size / 2;
+        const y = vent.y - cycle * 150 - size / 2;
+
+        context.globalAlpha = this.effectIntensity * fade * 0.42;
+        context.drawImage(this.smokeSprite, x, y, size, size);
+      }
+    }
+    context.restore();
+  }
+
+  renderEmbers(context, particles, elapsedSeconds) {
+    if (this.effectIntensity === 0) {
+      return;
+    }
+
+    context.save();
+    context.globalCompositeOperation = "screen";
+    for (const particle of particles) {
+      const flicker =
+        0.65 + Math.sin(elapsedSeconds * 1.8 + particle.phase) * 0.35;
+      const size = 7 + particle.radius * 5;
+
+      context.globalAlpha =
+        this.effectIntensity * particle.opacity * flicker;
+      context.drawImage(
+        this.emberSprite,
+        particle.x * ENVIRONMENT_WIDTH - size / 2,
+        particle.y * ENVIRONMENT_HEIGHT - size / 2,
+        size,
+        size,
+      );
+    }
+    context.restore();
+  }
+
+  renderScreenEffects(context) {
+    if (this.effectIntensity === 0) {
+      return;
+    }
+
+    context.save();
+    context.globalAlpha = this.effectIntensity * 0.38;
+    context.drawImage(
+      this.vignette,
+      0,
+      0,
+      ENVIRONMENT_WIDTH,
+      ENVIRONMENT_HEIGHT,
+    );
     context.restore();
   }
 
@@ -296,15 +511,18 @@ class VolcanicEnvironment {
     context.drawImage(this.sky, 0, 0);
 
     context.save();
-    context.globalAlpha = 0.65 + Math.sin(elapsedSeconds * 0.6) * 0.08;
+    context.globalAlpha =
+      this.effectIntensity * (0.65 + Math.sin(elapsedSeconds * 0.6) * 0.08);
     context.drawImage(this.horizonGlow, 0, 0);
     context.restore();
 
-    for (const layer of this.layers) {
-      this.drawParallaxLayer(context, layer, elapsedSeconds);
-    }
-
+    this.drawFog(context, this.farFog, elapsedSeconds, 0.025, 0, 0.62);
+    this.drawParallaxLayer(context, this.layers[0], elapsedSeconds);
+    this.drawFog(context, this.nearFog, elapsedSeconds, 0.04, 1.3, 0.55);
+    this.drawParallaxLayer(context, this.layers[1], elapsedSeconds);
+    this.drawParallaxLayer(context, this.layers[2], elapsedSeconds);
     this.drawLava(context, elapsedSeconds);
+    this.drawSmoke(context, elapsedSeconds);
   }
 }
 

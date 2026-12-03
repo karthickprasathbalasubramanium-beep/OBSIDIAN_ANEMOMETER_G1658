@@ -337,6 +337,31 @@ body {
   cursor: pointer;
 }
 
+.setting-control {
+  display: flex;
+  min-width: 8rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+#atmosphere-intensity {
+  width: clamp(4.5rem, 12vw, 8rem);
+  accent-color: #e8794c;
+  cursor: pointer;
+}
+
+#atmosphere-intensity:focus-visible {
+  outline: 2px solid #f09a6b;
+  outline-offset: 3px;
+}
+
+.setting-value {
+  min-width: 3ch;
+  color: #e8a07a;
+  font-size: 0.72rem;
+  text-align: right;
+}
+
 .credit-name {
   margin: 1.8rem 0 0.2rem;
   color: #e8a07a;

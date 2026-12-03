@@ -18,10 +18,10 @@ const PUZZLE_DEFAULT_CONFIGS = {
       ventRate: 9,
     },
     switches: [
-      { id: "intake", label: "Wind intake", initial: false },
-      { id: "north-clutch", label: "North gear clutch", initial: false },
-      { id: "south-clutch", label: "South gear clutch", initial: false },
-      { id: "vent", label: "Pressure vent", initial: false },
+      { id: "intake", label: "Wind intake", initial: false, x: 733, y: 746 },
+      { id: "north-clutch", label: "North gear clutch", initial: false, x: 848, y: 746 },
+      { id: "south-clutch", label: "South gear clutch", initial: false, x: 963, y: 746 },
+      { id: "vent", label: "Pressure vent", initial: false, x: 1078, y: 746 },
     ],
     mechanisms: [
       {
@@ -80,7 +80,9 @@ class WindPuzzle {
     }
 
     this.pressureConfig = this.validatePressureConfig(config.pressure);
-    this.switchConfigs = config.switches.map((item) => this.validateSwitch(item));
+    this.switchConfigs = config.switches.map((item, index) =>
+      this.validateSwitch(item, index),
+    );
     this.mechanismConfigs = config.mechanisms.map((item) =>
       this.validateMechanism(item),
     );
@@ -145,19 +147,26 @@ class WindPuzzle {
     return { ...pressure };
   }
 
-  validateSwitch(item) {
+  validateSwitch(item, index) {
+    const x = item && item.x !== undefined ? item.x : 733 + index * 115;
+    const y = item && item.y !== undefined ? item.y : 746;
+
     if (
       !item ||
       typeof item.id !== "string" ||
       item.id.length === 0 ||
       typeof item.label !== "string" ||
       item.label.length === 0 ||
-      typeof item.initial !== "boolean"
+      typeof item.initial !== "boolean" ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y)
     ) {
-      throw new TypeError("Each puzzle switch needs an id, label, and initial state.");
+      throw new TypeError(
+        "Each puzzle switch needs an id, label, initial state, and valid interaction position.",
+      );
     }
 
-    return { id: item.id, label: item.label, initial: item.initial };
+    return { id: item.id, label: item.label, initial: item.initial, x, y };
   }
 
   validateMechanism(item) {
@@ -268,6 +277,27 @@ class WindPuzzle {
       `${switchConfig.label} ${activating ? "engaged" : "disengaged"}.`,
     );
     return true;
+  }
+
+  getNearestSwitch(x, y, maxDistance) {
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      !Number.isFinite(maxDistance) ||
+      maxDistance < 0
+    ) {
+      throw new RangeError("Switch interaction coordinates and range must be valid.");
+    }
+
+    let nearest = null;
+    for (const item of this.switchConfigs) {
+      const distance = Math.hypot(item.x - x, item.y - y);
+      if (distance <= maxDistance && (!nearest || distance < nearest.distance)) {
+        nearest = { id: item.id, label: item.label, distance };
+      }
+    }
+
+    return nearest;
   }
 
   update(deltaTime, windSystem) {

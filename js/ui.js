@@ -4,11 +4,14 @@ class GameUI {
   constructor({
     onPlay,
     onReturnToMenu,
+    onResume,
+    onRestart,
     onMotionChange,
     onPuzzleSwitch,
     onPuzzleReset,
   }) {
     this.root = document.querySelector(".game-shell");
+    this.canvas = document.getElementById("game-canvas");
 
     if (!this.root) {
       throw new Error('The game UI container ".game-shell" was not found.');
@@ -23,17 +26,22 @@ class GameUI {
     this.puzzleTime = document.getElementById("puzzle-time");
     this.puzzleStatus = document.getElementById("puzzle-status");
     this.puzzleFeedback = document.getElementById("puzzle-feedback");
+    this.controlInstructions = document.getElementById("control-instructions");
+    this.controlFeedback = document.getElementById("control-feedback");
     this.puzzleSwitches = Array.from(
       this.root.querySelectorAll("button[data-switch]"),
     );
     this.onPlay = onPlay;
     this.onReturnToMenu = onReturnToMenu;
+    this.onResume = onResume;
+    this.onRestart = onRestart;
     this.onMotionChange = onMotionChange;
     this.onPuzzleSwitch = onPuzzleSwitch;
     this.onPuzzleReset = onPuzzleReset;
 
     if (
       this.views.length === 0 ||
+      !(this.canvas instanceof HTMLCanvasElement) ||
       !(this.motionToggle instanceof HTMLInputElement) ||
       !(this.puzzleTitle instanceof HTMLElement) ||
       !(this.puzzleObjective instanceof HTMLElement) ||
@@ -42,9 +50,13 @@ class GameUI {
       !(this.puzzleTime instanceof HTMLElement) ||
       !(this.puzzleStatus instanceof HTMLElement) ||
       !(this.puzzleFeedback instanceof HTMLElement) ||
+      !(this.controlInstructions instanceof HTMLElement) ||
+      !(this.controlFeedback instanceof HTMLElement) ||
       this.puzzleSwitches.length === 0 ||
       typeof this.onPlay !== "function" ||
       typeof this.onReturnToMenu !== "function" ||
+      typeof this.onResume !== "function" ||
+      typeof this.onRestart !== "function" ||
       typeof this.onMotionChange !== "function" ||
       typeof this.onPuzzleSwitch !== "function" ||
       typeof this.onPuzzleReset !== "function"
@@ -72,8 +84,9 @@ class GameUI {
 
     switch (button.dataset.action) {
       case "play":
-        this.showScreen("playing");
+        this.showScreen("playing", false);
         this.onPlay();
+        this.canvas.focus();
         break;
       case "settings":
         this.showScreen("settings");
@@ -87,6 +100,12 @@ class GameUI {
       case "menu":
         this.showScreen("menu");
         this.onReturnToMenu();
+        break;
+      case "resume":
+        this.onResume();
+        break;
+      case "restart":
+        this.onRestart();
         break;
       case "puzzle-switch":
         if (!button.dataset.switch) {
@@ -146,6 +165,22 @@ class GameUI {
 
   handleMotionChange() {
     this.onMotionChange(this.motionToggle.checked);
+  }
+
+  updateControlInstructions(instructions) {
+    if (typeof instructions !== "string" || instructions.length === 0) {
+      throw new TypeError("Control instructions must be a non-empty string.");
+    }
+
+    this.controlInstructions.textContent = instructions;
+  }
+
+  updateControlFeedback(message) {
+    if (typeof message !== "string") {
+      throw new TypeError("Control feedback must be a string.");
+    }
+
+    this.controlFeedback.textContent = message;
   }
 
   showScreen(screen, focusFirst = true) {

@@ -75,6 +75,7 @@ class Anemometer {
     this.acceleration = config.acceleration;
     this.deceleration = config.deceleration;
     this.isSpinning = config.isSpinning;
+    this.inspectionMode = false;
     this.metalColor = config.metalColor;
     this.glowColor = config.glowColor;
     this.bladeShape = this.createBladeShape();
@@ -110,6 +111,14 @@ class Anemometer {
     }
 
     this.setRotationSpeed(direction * this.maxRotationSpeed);
+  }
+
+  setInspectionMode(enabled) {
+    if (typeof enabled !== "boolean") {
+      throw new TypeError("Anemometer inspection mode must be a boolean.");
+    }
+
+    this.inspectionMode = enabled;
   }
 
   limitSpeed(speed) {
@@ -214,7 +223,24 @@ class Anemometer {
     context.rotate(this.rotation);
     this.renderRotor(context);
     context.restore();
+    if (this.inspectionMode) {
+      this.renderInspection(context);
+    }
 
+    context.restore();
+  }
+
+  renderInspection(context) {
+    context.save();
+    context.setLineDash([4, 7]);
+    context.strokeStyle = "rgba(255, 158, 95, 0.8)";
+    context.shadowColor = this.glowColor;
+    context.shadowBlur = 12;
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(0, 0, this.rotorRadius + 49, 0, ANEMOMETER_TAU);
+    context.stroke();
+    context.setLineDash([]);
     context.restore();
   }
 

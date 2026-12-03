@@ -13,14 +13,18 @@
     <script src="js/anemometer.js" defer></script>
     <script src="js/tower.js" defer></script>
     <script src="js/puzzles.js" defer></script>
+    <script src="js/player.js" defer></script>
+    <script src="js/input.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
     <main class="game-shell">
       <canvas
         id="game-canvas"
-        aria-hidden="true"
+        tabindex="0"
+        aria-label="Game scene. Use the displayed keyboard controls while playing."
       >
+        G1658 - OBSIDIAN ANEMOMETER game scene.
       </canvas>
 
       <section
@@ -201,9 +205,34 @@
             </button>
           </div>
 
+          <p class="control-instructions" id="control-instructions"></p>
+          <p class="control-feedback" id="control-feedback" aria-live="polite"></p>
+
           <button class="menu-button puzzle-reset" data-action="puzzle-reset">
             Reset puzzle
           </button>
+          <button class="menu-button back-button" data-action="menu">
+            Return to menu
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="menu-view"
+        data-screen="paused"
+        aria-labelledby="paused-title"
+        hidden
+      >
+        <div class="menu-panel secondary-panel">
+          <p class="menu-eyebrow">System suspended</p>
+          <h2 class="panel-title" id="paused-title">Expedition paused</h2>
+          <p class="panel-description">
+            Wind, rotor, player, and puzzle simulation are on hold.
+          </p>
+          <button class="menu-button menu-button-primary" data-action="resume">
+            Resume
+          </button>
+          <button class="menu-button" data-action="restart">Restart puzzle</button>
           <button class="menu-button back-button" data-action="menu">
             Return to menu
           </button>

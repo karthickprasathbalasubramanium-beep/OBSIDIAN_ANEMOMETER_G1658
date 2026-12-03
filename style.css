@@ -43,6 +43,11 @@ body {
   height: 100%;
 }
 
+#game-canvas:focus-visible {
+  outline: 1px solid rgb(240 120 63 / 38%);
+  outline-offset: -2px;
+}
+
 .game-shell::after {
   position: absolute;
   z-index: 1;
@@ -443,6 +448,24 @@ body {
   line-height: 1.45;
 }
 
+.control-instructions,
+.control-feedback {
+  color: #a79a8d;
+  font-size: 0.58rem;
+  line-height: 1.55;
+}
+
+.control-instructions {
+  margin: 0.65rem 0 0.2rem;
+  letter-spacing: 0.035em;
+}
+
+.control-feedback {
+  min-height: 1.5em;
+  margin: 0;
+  color: #e7a078;
+}
+
 .puzzle-switches {
   display: grid;
   gap: 0.4rem;
@@ -556,8 +579,14 @@ body {
     top: 0.5rem;
     left: 0.5rem;
     width: min(340px, calc(100vw - 1rem));
-    max-height: calc(100dvh - 1rem);
+    max-height: 55dvh;
     padding: 0.9rem;
+  }
+}
+
+@media (min-width: 521px) and (max-width: 760px) {
+  .menu-view[data-screen="playing"] .puzzle-hud {
+    max-height: 55dvh;
   }
 }
 

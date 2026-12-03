@@ -5,11 +5,13 @@ Canvas API. The project includes a responsive canvas foundation, a main menu,
 a procedurally rendered volcanic environment, and a configurable mechanical
 anemometer with a deterministic wind simulation and an industrial tower with
 live instrument gauges, plus a reusable wind-driven pressure-lock puzzle.
-Additional levels have not been implemented.
+Phase 11 adds configurable keyboard input, player movement and jumping,
+interaction controls, and pause/restart flow. Additional levels have not been
+implemented.
 
 ## Project status
 
-- **Current phase:** Phase 10 — Puzzle mechanics
+- **Current phase:** Phase 11 — Input and controls (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -26,6 +28,7 @@ G1658-OBSIDIAN-ANEMOMETER/
 ├── js/
 │   ├── anemometer.js
 │   ├── environment.js
+│   ├── input.js
 │   ├── levels.js
 │   ├── main.js
 │   ├── obstacles.js
@@ -70,8 +73,9 @@ preserved by Git.
    direction, rotor-speed, and pressure instruments. *(Complete.)*
 10. **Puzzle mechanics** — Create reusable wind-driven puzzles with switches,
     pressure, rotating mechanisms, objectives, and outcomes. *(Complete.)*
-11. **Input handling** — Add and validate keyboard, pointer, or other selected
-    control input.
+11. **Input handling** — Add configurable keyboard controls, movement and jump
+    input, puzzle interaction, anemometer inspection, pause, and restart.
+    *(Complete.)*
 12. **Obstacle and level data systems** — Define obstacle interactions and
     reusable level-layout data.
 13. **Level one** — Create and tune the first playable level.
@@ -103,7 +107,10 @@ wind-puzzle system are active.
   parallax layers, and animated lava.
 - `js/anemometer.js` — Configurable four-blade rendering, delta-time rotation,
   acceleration, deceleration, and speed limits.
-- `js/player.js` — Future player entity state and behavior.
+- `js/player.js` — Procedural player character with bounded horizontal movement,
+  jumping, gravity, ground collision, and movement animation.
+- `js/input.js` — Configurable keyboard bindings, keydown/keyup state,
+  one-shot actions, focus handling, and game-state-aware shortcut prevention.
 - `js/physics.js` — Configurable deterministic wind speed, direction, force,
   rotor coupling, and Canvas wind visuals.
 - `js/puzzles.js` — Reusable wind-puzzle configuration, pressure and mechanism
@@ -112,8 +119,8 @@ wind-puzzle system are active.
   direction, rotor-speed, and pressure gauges.
 - `js/levels.js` — Future level selection and level lifecycle coordination.
 - `js/obstacles.js` — Future obstacle definitions and interactions.
-- `js/ui.js` — Main-menu screens, action routing, focus handling, and motion
-  settings.
+- `js/ui.js` — Menu, play, and pause screens; action routing; control
+  instructions and feedback; focus handling; and motion settings.
 - `levels/level1.js` — Future data and configuration for the first level.
 - `levels/level2.js` — Future data and configuration for the second level.
 

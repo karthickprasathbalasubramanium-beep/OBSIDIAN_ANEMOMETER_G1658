@@ -29,6 +29,8 @@ class Game {
     this.anemometer = null;
     this.tower = null;
     this.puzzle = null;
+    this.player = null;
+    this.inputManager = null;
     this.puzzleUiElapsed = 0;
     this.lastPuzzleUiState = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
@@ -56,6 +58,13 @@ class Game {
 
     if (typeof window.GameUI !== "function") {
       throw new Error("The game UI module must load before the game engine.");
+    }
+
+    if (
+      typeof window.InputManager !== "function" ||
+      typeof window.Player !== "function"
+    ) {
+      throw new Error("The input manager and player modules must load before the game engine.");
     }
 
     if (typeof window.VolcanicEnvironment !== "function") {
@@ -86,17 +95,38 @@ class Game {
       window.WIND_PUZZLE_CONFIGS.pressureLock,
     );
 
+    this.environment = new window.VolcanicEnvironment();
+    this.windSystem = new window.WindSystem();
+    this.anemometer = new window.Anemometer({
+      rotationSpeed: 0,
+      targetRotationSpeed: 0,
+    });
+    this.tower = new window.IndustrialTower({
+      sceneWidth: SCENE_WIDTH,
+      sceneHeight: SCENE_HEIGHT,
+    });
+    this.player = new window.Player();
+    this.inputManager = new window.InputManager({
+      bindings:
+        window.GAME_INPUT_BINDINGS || window.DEFAULT_INPUT_BINDINGS,
+      getGameState: () => this.state,
+      onAction: (action) => this.handleInputAction(action),
+    });
+
     this.ui = new window.GameUI({
       onPlay: () => {
         if (this.puzzle.state === "success" || this.puzzle.state === "failed") {
           this.puzzle.reset();
         }
         this.puzzle.start();
+        this.player.reset();
         this.setState("playing");
         this.lastPuzzleUiState = this.puzzle.state;
         this.ui.updatePuzzle(this.puzzle.getSnapshot());
       },
       onReturnToMenu: () => this.setState("menu"),
+      onResume: () => this.resumeGame(),
+      onRestart: () => this.restartGame(),
       onMotionChange: (enabled) => {
         this.motionEnabled = enabled;
       },
@@ -112,17 +142,7 @@ class Game {
         this.ui.updatePuzzle(this.puzzle.getSnapshot());
       },
     });
-
-    this.environment = new window.VolcanicEnvironment();
-    this.windSystem = new window.WindSystem();
-    this.anemometer = new window.Anemometer({
-      rotationSpeed: 0,
-      targetRotationSpeed: 0,
-    });
-    this.tower = new window.IndustrialTower({
-      sceneWidth: SCENE_WIDTH,
-      sceneHeight: SCENE_HEIGHT,
-    });
+    this.ui.updateControlInstructions(this.inputManager.getInstructions());
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();
@@ -131,12 +151,90 @@ class Game {
   }
 
   setState(state) {
-    if (state !== "menu" && state !== "playing") {
+    if (state !== "menu" && state !== "playing" && state !== "paused") {
       throw new Error(`Unknown game state: ${state}`);
     }
 
     this.state = state;
+    if (this.inputManager) {
+      this.inputManager.clear();
+    }
     this.canvas.dataset.gameState = state;
+  }
+
+  handleInputAction(action) {
+    if (action === "pause") {
+      if (this.state === "playing") {
+        this.setState("paused");
+        this.ui.showScreen("paused");
+      } else if (this.state === "paused") {
+        this.resumeGame();
+      }
+      return;
+    }
+
+    if (action === "restart") {
+      this.restartGame();
+      return;
+    }
+
+    if (this.state !== "playing") {
+      return;
+    }
+
+    if (action === "interact") {
+      const target = this.puzzle.getNearestSwitch(
+        this.player.x,
+        this.player.y - 24,
+        130,
+      );
+      if (target) {
+        this.puzzle.toggleSwitch(target.id);
+      } else {
+        this.puzzle.setFeedback("Move closer to a mechanical switch to interact.");
+      }
+      this.ui.updatePuzzle(this.puzzle.getSnapshot());
+      return;
+    }
+
+    if (action === "anemometer") {
+      this.anemometer.setInspectionMode(!this.anemometer.inspectionMode);
+      const mode = this.anemometer.inspectionMode ? "enabled" : "disabled";
+      this.ui.updateControlFeedback(
+        `Anemometer inspection ${mode}. Wind ${this.windSystem.windSpeed.toFixed(1)} m/s.`,
+      );
+    }
+  }
+
+  resumeGame() {
+    if (this.state !== "paused") {
+      return;
+    }
+
+    this.setState("playing");
+    this.ui.showScreen("playing", false);
+    this.canvas.focus();
+  }
+
+  restartGame() {
+    if (this.state !== "playing" && this.state !== "paused") {
+      return;
+    }
+
+    this.puzzle.reset();
+    this.puzzle.start();
+    this.player.reset();
+    this.puzzleUiElapsed = 0;
+    this.lastPuzzleUiState = this.puzzle.state;
+
+    if (this.state === "paused") {
+      this.setState("playing");
+      this.ui.showScreen("playing", false);
+      this.canvas.focus();
+    }
+
+    this.ui.updatePuzzle(this.puzzle.getSnapshot());
+    this.ui.updateControlFeedback("Puzzle and player restarted.");
   }
 
   handleResize() {
@@ -180,11 +278,18 @@ class Game {
   }
 
   update(deltaTime) {
-    this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
-    this.anemometer.update(deltaTime);
-    this.tower.update(deltaTime, this.windSystem, this.anemometer);
+    if (this.state !== "paused") {
+      this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
+      this.anemometer.update(deltaTime);
+      this.tower.update(deltaTime, this.windSystem, this.anemometer);
+    }
 
     if (this.state === "playing") {
+      this.player.update(
+        deltaTime,
+        this.inputManager.getMovementAxis(),
+        this.inputManager.consumePressed("jump"),
+      );
       this.puzzle.update(deltaTime, this.windSystem);
       const puzzleStateChanged = this.puzzle.state !== this.lastPuzzleUiState;
       if (this.puzzle.state === "active") {
@@ -289,8 +394,9 @@ class Game {
     this.tower.renderStructure(this.context);
     this.anemometer.render(this.context);
     this.tower.renderGauges(this.context);
-    if (this.state === "playing") {
+    if (this.state === "playing" || this.state === "paused") {
       this.puzzle.render(this.context);
+      this.player.render(this.context);
     }
     this.renderFrameDetails();
   }
@@ -345,7 +451,11 @@ class Game {
     context.fillText("G1658  /  FIELD SYSTEM", 86, 96);
     context.textAlign = "right";
     context.fillText(
-      this.state === "playing" ? "ACTIVE SESSION" : "MAIN MENU",
+      this.state === "playing"
+        ? "ACTIVE SESSION"
+        : this.state === "paused"
+          ? "SESSION PAUSED"
+          : "MAIN MENU",
       SCENE_WIDTH - 86,
       96,
     );

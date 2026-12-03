@@ -25,6 +25,7 @@ class Game {
     this.state = "menu";
     this.motionEnabled = true;
     this.environment = null;
+    this.anemometer = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -56,6 +57,10 @@ class Game {
       throw new Error("The volcanic environment module failed to load.");
     }
 
+    if (typeof window.Anemometer !== "function") {
+      throw new Error("The anemometer module failed to load.");
+    }
+
     this.ui = new window.GameUI({
       onPlay: () => this.setState("playing"),
       onReturnToMenu: () => this.setState("menu"),
@@ -65,6 +70,7 @@ class Game {
     });
 
     this.environment = new window.VolcanicEnvironment();
+    this.anemometer = new window.Anemometer();
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
     this.handleResize();
@@ -122,6 +128,8 @@ class Game {
   }
 
   update(deltaTime) {
+    this.anemometer.update(deltaTime);
+
     if (!this.motionEnabled) {
       return;
     }
@@ -201,6 +209,7 @@ class Game {
   renderScene() {
     this.environment.render(this.context, this.elapsedSeconds);
     this.renderParticles();
+    this.anemometer.render(this.context);
     this.renderFrameDetails();
   }
 

@@ -1,13 +1,14 @@
 # G1658 - OBSIDIAN ANEMOMETER
 
 An HTML5 game project built with HTML5, CSS3, vanilla JavaScript, and the
-Canvas API. The project includes a responsive canvas foundation, a Phase 03
-main menu, and a procedurally rendered volcanic environment. Gameplay
-mechanics have not been implemented.
+Canvas API. The project includes a responsive canvas foundation, a main menu,
+a procedurally rendered volcanic environment, and a configurable mechanical
+anemometer display. Wind physics and gameplay mechanics have not been
+implemented.
 
 ## Project status
 
-- **Current phase:** Phase 04 — Environment background
+- **Current phase:** Phase 06 — Anemometer system
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -52,15 +53,15 @@ preserved by Git.
 3. **Main menu** — Present the title, menu navigation, settings, credits, and
    a clear transition into the initial game state. *(Complete.)*
 4. **Environment background** — Render a layered volcanic landscape with
-   parallax, lava lighting, and ambient motion. *(Current; complete.)*
-5. **Player entity** — Implement the player representation, state, and
-   rendering.
-6. **Input handling** — Add and validate keyboard, pointer, or other selected
+   parallax, lava lighting, and ambient motion. *(Complete.)*
+5. **Player and camera** — Implement the player entity, movement, animation,
+   ground collision, and camera follow.
+6. **Anemometer system** — Build and render the configurable mechanical
+   anemometer. *(Current; complete. Wind physics is not included.)*
+7. **Wind physics** — Connect environmental wind forces to the anemometer and
+   world simulation.
+8. **Input handling** — Add and validate keyboard, pointer, or other selected
    control input.
-7. **Physics and movement** — Implement motion, forces, collision response,
-   and movement tuning.
-8. **Anemometer system** — Build the core wind-measurement or wind-interaction
-   mechanic.
 9. **Obstacle system** — Define obstacle behavior, placement, and interactions.
 10. **Level data format** — Specify how level layouts and parameters are
     represented.
@@ -86,16 +87,17 @@ preserved by Git.
 ## Source file responsibilities
 
 The JavaScript modules remain focused on their planned responsibilities. The
-canvas foundation, main-menu state transitions, and cached procedural
-environment layers are active; gameplay mechanics are not included.
+canvas foundation, main-menu state transitions, cached procedural environment
+layers, and rendered anemometer are active; wind physics is not included.
 
 - `js/main.js` — Canvas initialization, responsive rendering, game state, and
   animation lifecycle.
 - `js/environment.js` — Procedural sky, volcanic ridges, foreground rocks,
   parallax layers, and animated lava.
+- `js/anemometer.js` — Configurable four-blade anemometer rendering and rotation
+  state, without wind simulation.
 - `js/player.js` — Future player entity state and behavior.
 - `js/physics.js` — Future movement, forces, and collision calculations.
-- `js/anemometer.js` — Future anemometer mechanic and related state.
 - `js/levels.js` — Future level selection and level lifecycle coordination.
 - `js/obstacles.js` — Future obstacle definitions and interactions.
 - `js/ui.js` — Main-menu screens, action routing, focus handling, and motion

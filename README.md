@@ -26,7 +26,7 @@ reduced-motion-aware screen transitions.
 
 ## Project status
 
-- **Current phase:** Phase 18 — Pause and restart (complete)
+- **Current phase:** Phase 19 — Complete game testing (complete)
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -78,7 +78,8 @@ preserved by Git.
 4. **Environment background** — Render a layered volcanic landscape with
    parallax, lava lighting, and ambient motion. *(Complete.)*
 5. **Player and camera** — Implement the player entity, movement, animation,
-   ground collision, and camera follow.
+   ground collision, and camera follow. *(Player controller complete; camera
+   follow remains unimplemented.)*
 6. **Anemometer system** — Build and render the configurable mechanical
    anemometer. *(Complete.)*
 7. **Rotor rotation** — Add delta-time-based rotation with acceleration,
@@ -113,9 +114,34 @@ preserved by Git.
 18. **Pause and restart** — Add pause, resume, current-level restart, settings,
     menu return, keyboard handling, and smooth screen transitions. *(Complete.)*
 19. **Accessibility, testing, and optimization** — Check supported viewports
-    and input methods, validate gameplay, and review performance.
+    and input methods, validate gameplay, and review performance. *(Complete;
+    see QA record below.)*
 20. **Release preparation** — Package the build, update release documentation,
     and prepare the final delivery.
+
+## Phase 19 QA record
+
+The game was exercised in a local browser across startup, menu navigation,
+keyboard movement and jumping, wind and rotor updates, puzzle controls,
+checkpoints, both level outcomes, progression, pause/retry, and audio-enabled
+play. Hazard checks covered lava, falling rocks, mechanical barriers, rotating
+obstacles, pressure vents, and level-boundary falls. Lava edge overlap was
+verified against the player's full collision bounds and now respawns correctly.
+No browser console or page errors occurred during these checks.
+Node.js was unavailable for a standalone syntax-check command; reloading the
+game in the browser parsed and initialized its scripts without errors.
+
+Viewport checks at 320×568, 390×844, 1280×720, and 1920×1080 preserved the
+scene aspect ratio without horizontal page overflow. In one 1280×720 browser
+run, 120 consecutive gameplay frames produced 120 renders; measured render
+time averaged 1.59 ms, with a 2.10 ms 95th percentile and 2.60 ms maximum.
+These timings are environment-specific. The browser's heap metric was
+coarsened to the same 10 MB reading before and after the sample, so it does not
+provide a reliable memory-growth measurement.
+
+**Known limitation:** camera follow from Phase 5 is not implemented. Both
+levels currently fit the fixed 1600×900 game scene; the renderer scales that
+scene to the viewport rather than scrolling a camera.
 
 ## Source file responsibilities
 

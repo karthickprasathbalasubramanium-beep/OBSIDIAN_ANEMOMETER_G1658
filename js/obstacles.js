@@ -398,23 +398,19 @@ class LevelObstacles {
   }
 
   getTouchedHazard(player) {
-    const lava = this.hazards.find(
-      (hazard) =>
-        player.x >= hazard.x &&
-        player.x < hazard.x + hazard.width &&
-        player.y > hazard.y &&
-        player.y < hazard.y + hazard.height,
-    );
-    if (lava) {
-      return lava;
-    }
-
     const bounds = {
       left: player.x - player.width / 2,
       right: player.x + player.width / 2,
       top: player.y - player.height,
       bottom: player.y,
     };
+    const lava = this.hazards.find((hazard) =>
+      this.rectanglesOverlap(bounds, hazard),
+    );
+    if (lava) {
+      return lava;
+    }
+
     const rock = this.fallingRocks.find(
       (item) =>
         (item.state === "falling" || item.state === "impact") &&

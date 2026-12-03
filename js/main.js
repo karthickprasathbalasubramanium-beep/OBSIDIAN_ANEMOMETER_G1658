@@ -27,6 +27,7 @@ class Game {
     this.environment = null;
     this.windSystem = null;
     this.anemometer = null;
+    this.tower = null;
     this.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -66,6 +67,10 @@ class Game {
       throw new Error("The wind physics module failed to load.");
     }
 
+    if (typeof window.IndustrialTower !== "function") {
+      throw new Error("The industrial tower module failed to load.");
+    }
+
     this.ui = new window.GameUI({
       onPlay: () => this.setState("playing"),
       onReturnToMenu: () => this.setState("menu"),
@@ -79,6 +84,10 @@ class Game {
     this.anemometer = new window.Anemometer({
       rotationSpeed: 0,
       targetRotationSpeed: 0,
+    });
+    this.tower = new window.IndustrialTower({
+      sceneWidth: SCENE_WIDTH,
+      sceneHeight: SCENE_HEIGHT,
     });
     this.setState("menu");
     window.addEventListener("resize", this.handleResize, { passive: true });
@@ -139,6 +148,7 @@ class Game {
   update(deltaTime) {
     this.windSystem.update(deltaTime, this.anemometer, this.motionEnabled);
     this.anemometer.update(deltaTime);
+    this.tower.update(deltaTime, this.windSystem, this.anemometer);
 
     if (!this.motionEnabled) {
       return;
@@ -225,7 +235,9 @@ class Game {
       SCENE_HEIGHT,
       this.motionEnabled,
     );
+    this.tower.renderStructure(this.context);
     this.anemometer.render(this.context);
+    this.tower.renderGauges(this.context);
     this.renderFrameDetails();
   }
 

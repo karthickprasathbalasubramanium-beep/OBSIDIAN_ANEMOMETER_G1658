@@ -3,12 +3,12 @@
 An HTML5 game project built with HTML5, CSS3, vanilla JavaScript, and the
 Canvas API. The project includes a responsive canvas foundation, a main menu,
 a procedurally rendered volcanic environment, and a configurable mechanical
-anemometer with a deterministic wind simulation. Broader gameplay mechanics
-have not been implemented.
+anemometer with a deterministic wind simulation and an industrial tower with
+live instrument gauges. Broader gameplay mechanics have not been implemented.
 
 ## Project status
 
-- **Current phase:** Phase 08 — Wind physics
+- **Current phase:** Phase 09 — Tower and gauges
 - **Runtime dependencies:** None
 - **Package installation:** Not required
 - **Start command:** Open `index.html` in a modern browser
@@ -30,6 +30,7 @@ G1658-OBSIDIAN-ANEMOMETER/
 │   ├── obstacles.js
 │   ├── physics.js
 │   ├── player.js
+│   ├── tower.js
 │   └── ui.js
 ├── levels/
 │   ├── level1.js
@@ -62,34 +63,35 @@ preserved by Git.
     deceleration, direction, and speed limits. *(Complete.)*
 8. **Wind physics** — Connect environmental wind forces to the anemometer and
    world simulation, with gusts, resistance, direction indicators, and visual
-   wind particles. *(Current; complete.)*
-9. **Input handling** — Add and validate keyboard, pointer, or other selected
-   control input.
-10. **Obstacle system** — Define obstacle behavior, placement, and interactions.
-11. **Level data format** — Specify how level layouts and parameters are
+   wind particles. *(Complete.)*
+9. **Tower and gauges** — Build the industrial support tower and live wind,
+   direction, rotor-speed, and pressure instruments. *(Current; complete.)*
+10. **Input handling** — Add and validate keyboard, pointer, or other selected
+    control input.
+11. **Obstacle system** — Define obstacle behavior, placement, and interactions.
+12. **Level data format** — Specify how level layouts and parameters are
     represented.
-12. **Level one** — Create and tune the first playable level.
-13. **Level two** — Create the second level and introduce its intended
+13. **Level one** — Create and tune the first playable level.
+14. **Level two** — Create the second level and introduce its intended
     progression.
-14. **Game states and flow** — Add the menu, active play, pause, completion,
+15. **Game states and flow** — Add the menu, active play, pause, completion,
     and failure transitions.
-15. **User interface and feedback** — Present controls, status, and gameplay
+16. **User interface and feedback** — Present controls, status, and gameplay
     feedback accessibly.
-16. **Audio** — Add and balance sound effects and any selected music.
-17. **Visual polish** — Refine effects, animation, transitions, and visual
+17. **Audio** — Add and balance sound effects and any selected music.
+18. **Visual polish** — Refine effects, animation, transitions, and visual
     consistency.
-18. **Accessibility and responsiveness** — Check usability across supported
+19. **Accessibility and responsiveness** — Check usability across supported
     viewports, input methods, and accessibility needs.
-19. **Testing and balancing** — Validate gameplay, browser behavior, and
-    difficulty; fix discovered defects.
-20. **Optimization and release** — Review performance, prepare release
-    packaging, verify the release build, and update final documentation.
+20. **Testing, optimization, and release** — Validate gameplay, fix discovered
+    defects, review performance, prepare the release, and update final
+    documentation.
 
 ## Source file responsibilities
 
 The JavaScript modules remain focused on their planned responsibilities. The
 canvas foundation, main-menu state transitions, cached procedural environment
-layers, rendered anemometer, and wind simulation are active.
+layers, rendered anemometer, wind simulation, and telemetry gauges are active.
 
 - `js/main.js` — Canvas initialization, responsive rendering, game state, and
   animation lifecycle.
@@ -100,6 +102,8 @@ layers, rendered anemometer, and wind simulation are active.
 - `js/player.js` — Future player entity state and behavior.
 - `js/physics.js` — Configurable deterministic wind speed, direction, force,
   rotor coupling, and Canvas wind visuals.
+- `js/tower.js` — Responsive industrial tower structure and smoothed wind,
+  direction, rotor-speed, and pressure gauges.
 - `js/levels.js` — Future level selection and level lifecycle coordination.
 - `js/obstacles.js` — Future obstacle definitions and interactions.
 - `js/ui.js` — Main-menu screens, action routing, focus handling, and motion

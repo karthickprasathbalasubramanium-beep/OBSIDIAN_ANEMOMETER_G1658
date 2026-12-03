@@ -48,9 +48,9 @@ preserved by Git.
    entry page, stylesheet, asset directories, source-file placeholders, and
    project documentation. *(Complete.)*
 2. **Canvas game foundation** — Set up the responsive canvas, rendering loop,
-   loading presentation, and aspect-ratio handling. *(Current; complete.)*
+   loading presentation, and aspect-ratio handling. *(Complete.)*
 3. **Main menu** — Present the title, menu navigation, settings, credits, and
-   a clear transition into the initial game state. *(Current; complete.)*
+   a clear transition into the initial game state. *(Complete.)*
 4. **Environment background** — Render a layered volcanic landscape with
    parallax, lava lighting, and ambient motion. *(Current; complete.)*
 5. **Player entity** — Implement the player representation, state, and
